@@ -1,0 +1,36 @@
+@startuml Cas d'Utilisation
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Joueur" as Joueur
+
+rectangle "Les Aventuriers du Rail" {
+  usecase "Préparer la partie" as Preparer
+  usecase "Jouer un tour" as Tour
+  usecase "Piocher des cartes Wagon" as Wagons
+  usecase "Prendre possession\nd'une route" as Route
+  usecase "Piocher des cartes\nDestination" as Destinations
+  usecase "Terminer la partie" as Terminer
+  usecase "Calculer le score final" as Score
+  usecase "Évaluer les cartes\nDestination" as EvaluerDestinations
+  usecase "Attribuer le bonus\ndu chemin le plus long" as Bonus
+  usecase "Déterminer le vainqueur" as Vainqueur
+}
+
+Joueur --> Preparer
+Joueur --> Tour
+Joueur --> Wagons
+Joueur --> Route
+Joueur --> Destinations
+Joueur --> Terminer
+
+Wagons ..> Tour : <<extend>>
+Route ..> Tour : <<extend>>
+Destinations ..> Tour : <<extend>>
+
+Terminer ..> Score : <<include>>
+Score ..> EvaluerDestinations : <<include>>
+Score ..> Bonus : <<include>>
+Score ..> Vainqueur : <<include>>
+
+@enduml
