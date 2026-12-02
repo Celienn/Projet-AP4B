@@ -1,0 +1,77 @@
+@startuml
+skinparam classAttributeIconSize 0
+ 
+class Main {
+
+}
+
+class Game {
+ -champ1
+ #champ2
+ ~methode1()
+ +methode2()
+}
+
+
+class Player {
+
+}
+
+class Road {
+
+}
+
+class Rules {
+
+}
+
+class Card {
+
+}
+
+class Wagon {
+
+}
+
+class Destination {
+
+}
+
+class Gameboard {
+ 
+}
+
+class Locomotive {
+ 
+}
+
+class Pawn {
+ 
+}
+
+class City {
+ 
+}
+
+class Deck {
+ 
+}
+
+Card <|-- Wagon
+Card <|-- Locomotive
+Card <|-- Destination
+Card <|-- Deck
+
+Gameboard <|-- Road
+Gameboard <|-- Pawn
+Gameboard <|-- City
+
+Road <|-- City
+
+Game <|-- Rules
+Game <|-- Player
+Game <|-- Card
+Game <|-- Gameboard
+
+Main <|-- Game
+@enduml

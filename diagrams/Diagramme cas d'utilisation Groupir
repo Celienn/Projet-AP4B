@@ -1,0 +1,59 @@
+@startuml
+left to right direction 
+
+actor "Joueur" as fc 
+
+rectangle "Les aventuriers du rail" { 
+
+  usecase "Choisir entre 1 et 3 destinations en début de partie" as UC11 
+
+  usecase "Piocher entre 1 et 3 destinations" as UC4 
+
+  usecase "Piocher des cartes" as UC3 
+
+  usecase "Rejoindre une partie" as UC2 
+
+  usecase "Choisir le nombre de joueurs" as UC6 
+
+  usecase "Choisir les paramètres" as UC7 
+
+  usecase "Créer une partie" as UC1 
+
+  usecase "Piocher un wagon visible" as UC9 
+
+  usecase "Piocher dans la pioche" as UC12 
+
+  usecase "Piocher une locomotive visible" as UC10 
+
+  usecase "Construire une route" as UC13 
+
+  usecase "Piocher des cartes Train" as UC14 
+
+  
+
+} 
+
+fc --> UC1 
+
+fc --> UC2 
+
+fc --> UC3 
+
+fc --> UC11 
+
+fc --> UC13 
+
+UC1 ..> UC6 : <<include>> 
+
+UC1 ..> UC7 : <<include>> 
+
+UC3 <.. UC14 : <<extend>> 
+
+UC3 <.. UC4 : <<extend>> 
+
+UC14 <.. UC9 : <<extend>> 
+
+UC14 <.. UC10 : <<extend>> 
+
+UC14 <.. UC12 : <<extend>>
+@enduml
