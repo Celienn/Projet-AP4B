@@ -2,6 +2,7 @@
 left to right direction 
 
 actor "Joueur" as fc 
+actor "Admin" as fd
 
 rectangle "Les aventuriers du rail" { 
 
@@ -29,11 +30,16 @@ rectangle "Les aventuriers du rail" {
 
   usecase "Piocher des cartes Train" as UC14 
 
+  usecase "Attribuer une couleur à un joueur" as UC15 
+
   
 
 } 
 
-fc --> UC1 
+
+fd --> UC1 
+
+fd --> UC15 
 
 fc --> UC2 
 
