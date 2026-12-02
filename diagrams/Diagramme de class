@@ -6,10 +6,13 @@ class Main {
 }
 
 class Game {
- -champ1
- #champ2
+ +deckTrain : array[Card]
+ +deckRoad : array[Card]
+ +discard : array[Card]
+
  ~methode1()
- +methode2()
+ -loadGameboard() : Gameboard
+
 }
 
 
@@ -29,7 +32,8 @@ class Rules {
 
 }
 
-class Card {
+
+interface Card {
 
 }
 
@@ -57,20 +61,22 @@ class City {
  
 }
 
-class Deck {
+database Database {
  
 }
+
 
 Card <|-- Wagon
 Card <|-- Locomotive
 Card <|-- Destination
-Card -- Deck
 
 Gameboard -- Graph
 
 
 Graph -- Road
 Graph -- City
+
+Destination -- City
 
 Gameboard -- Pawn
 
@@ -79,10 +85,13 @@ Road -- City
 Game *- Rules : Class interne 
 Game -- Player
 Game -- Gameboard
-Game -- Deck
 
 Player -- Card
 
 
+
 Main -- Game
+
+Database -- Game
+
 @enduml
