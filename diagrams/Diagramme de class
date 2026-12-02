@@ -1,70 +1,39 @@
 @startuml
 skinparam classAttributeIconSize 0
- 
-class Main {
-
-}
 
 class Game {
- +deckTrain : array[Card]
- +deckRoad : array[Card]
- +discard : array[Card]
-
- ~methode1()
- -loadGameboard() : Gameboard
-
+    +deckTrain : array[Card]
+    +deckRoad : array[Card]
+    +discard : array[Card]
+    +players : array[Player]
+    +nextPlayerId : unsigned int
+    ~methode1()
+    -loadGameboard() : Gameboard
 }
 
 
 class Player {
-
+    pawns : unsigned int
 }
-
 class Graph {
-
+    - cities : todo
+    - roads : todo
 }
-
-class Road {
-
-}
-
-class Rules {
-
-}
-
-
-interface Card {
-
-}
-
-class Wagon {
-
-}
-
+class Rules {}
+class Wagon {}
 class Destination {
-
+    + cities : typle(unsigned int)
 }
-
 class Gameboard {
- 
+    graph : Graph
 }
+class Locomotive {}
 
-class Locomotive {
- 
+interface Card {}
+
+database Boards {
+
 }
-
-class Pawn {
- 
-}
-
-class City {
- 
-}
-
-database Database {
- 
-}
-
 
 Card <|-- Wagon
 Card <|-- Locomotive
@@ -72,26 +41,11 @@ Card <|-- Destination
 
 Gameboard -- Graph
 
-
-Graph -- Road
-Graph -- City
-
-Destination -- City
-
-Gameboard -- Pawn
-
-Road -- City
-
 Game *- Rules : Class interne 
 Game -- Player
 Game -- Gameboard
+Game -- Boards
 
 Player -- Card
-
-
-
-Main -- Game
-
-Database -- Game
 
 @enduml
