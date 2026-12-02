@@ -17,6 +17,10 @@ class Player {
 
 }
 
+class Graph {
+
+}
+
 class Road {
 
 }
@@ -60,18 +64,25 @@ class Deck {
 Card <|-- Wagon
 Card <|-- Locomotive
 Card <|-- Destination
-Card <|-- Deck
+Card -- Deck
 
-Gameboard <|-- Road
-Gameboard <|-- Pawn
-Gameboard <|-- City
+Gameboard -- Graph
 
-Road <|-- City
 
-Game <|-- Rules
-Game <|-- Player
-Game <|-- Card
-Game <|-- Gameboard
+Graph -- Road
+Graph -- City
 
-Main <|-- Game
+Gameboard -- Pawn
+
+Road -- City
+
+Game *- Rules : Class interne 
+Game -- Player
+Game -- Gameboard
+Game -- Deck
+
+Player -- Card
+
+
+Main -- Game
 @enduml
