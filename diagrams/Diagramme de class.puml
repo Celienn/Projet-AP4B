@@ -1,16 +1,17 @@
 @startuml
 skinparam classAttributeIconSize 0
 
+' Jeu
+
 class Game {
-    +deckTrain : array[Card]
-    +deckRoad : array[Card]
-    +discard : array[Card]
+    +deckTrain : array[ICard]
+    +deckRoad : array[ICard]
+    +discard : array[ICard]
     +players : array[Player]
     +nextPlayerId : unsigned int
     ~methode1()
     -loadGameboard() : Gameboard
 }
-
 
 class Player {
     pawns : unsigned int
@@ -22,39 +23,55 @@ class Graph {
     - roads : todo
 }
 class Rules {}
-class Wagon {}
-class Destination {
-    + cities : typle(unsigned int)
-}
+
 class Gameboard {
     graph : Graph
 }
-class Locomotive {}
 
-interface ICard {
+database Boards {
     
 }
 
-abstract Card {
+Gameboard o-- Graph
 
-}
+Game *- Rules : intern 
+Game o-- Player
+Game o-- Gameboard
+Game -- Boards
 
-database Boards {
-
+' Cartes
+interface ICard {}
+abstract Card {}
+class Wagon {}
+class Locomotive {}
+class Destination {
+    + cities : typle(unsigned int)
 }
 
 Card <|-- Wagon
 Card <|-- Locomotive
 Card <|-- Destination
 
-Gameboard o-- Graph
-
-Game *- Rules : Class interne 
-Game o-- Player
-Game o-- Gameboard
-Game -- Boards
-
 ICard -- Card
 Player -- ICard
+' Wagon = locomotive ?
+
+' Interface graphique
+class GameInterface <<boundary>> {
+    +displayGameboard()
+    +displayPlayers()
+}
+
+class CardRenderer {
+    - {static} CARD_BASE_WIDTH : int
+    - {static} CARD_BASE_HEIGHT : int
+    - scale : double
+    + render(card : ICard, contexe : todo, x : int, y : int)
+}
+
+GameInterface ..> Game
+GameInterface ..> CardRenderer
+CardRenderer ..> ICard : renders
+
 
 @enduml
