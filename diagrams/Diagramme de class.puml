@@ -16,35 +16,35 @@ enum RequirementType {
 }
 
 class Game {
-    - revealedCards : array[RequirementCard]
-    - deckRequirement : array[RequirementCard]
-    - deckSpecialization : array[SpecializationCard]
-    - discard : array[Card]
-    - players : array[Player]
-    - nextPlayerId : unsigned int
+    - revealedCards : RequirementCard[]
+    - deckRequirement : RequirementCard[]
+    - deckSpecialization : SpecializationCard[]
+    - discard : Card[]
+    - players : Player[]
+    - nextPlayerId : int
     - gameboard : Gameboard
     - currentPlayerIndex : int
     - remainingLastTurns : int
 
-    + claimRoute(route : Route, chosenColor : RequirementType) : bool
-    + setup(playerNames : array[String], boardName : String) : bool
+    + claimRoute(route : Route, chosenColor : RequirementType) : boolean
+    + setup(playerNames : String[], boardName : String) : boolean
     - loadGameboard(name : String) : Gameboard
     - initDecks() : void
 }
 
 class Player {
-    - pawns : unsigned int
-    - requirements : array[RequirementCard]
-    - specializations : array[SpecializationCard]
-    + drawRequirementCard() : bool
-    + drawSpecializationCard() : bool
-    + placeRequirements(road : int) : bool
+    - pawns : int
+    - requirements : RequirementCard[]
+    - specializations : SpecializationCard[]
+    + drawRequirementCard() : boolean
+    + drawSpecializationCard() : boolean
+    + placeRequirements(road : int) : boolean
     + pick(id : int)
 }
 
 ' note right of Player
 '   pick(id : int) id dans Game->revealedCard
-'   draw(type : bool) type = 1 (destination) et type = 0 (locomotive)
+'   draw(type : boolean) type = true (destination) et type = false (locomotive)
 ' end note
 
 class Graph {
@@ -98,7 +98,7 @@ class GameInterface <<boundary>> {
     +displayPlayers()
 }
 
-interface renderer {
+interface renderer<T> {
     + render(T element, context: Panel)
 }
 
