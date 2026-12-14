@@ -18,21 +18,26 @@ enum RequirementType {
 class Game {
     - revealedCards : array[RequirementCard]
     - deckRequirement : array[RequirementCard]
-    - deckUE : array[UE]
+    - deckSpecialization : array[SpecializationCard]
     - discard : array[Card]
     - players : array[Player]
     - nextPlayerId : unsigned int
+    - gameboard : Gameboard
+    - currentPlayerIndex : int
+    - remainingLastTurns : int
 
-    + setup() : bool
-    - loadGameboard() : Gameboard
+    + claimRoute(route : Route, chosenColor : RequirementType) : bool
+    + setup(playerNames : array[String], boardName : String) : bool
+    - loadGameboard(name : String) : Gameboard
+    - initDecks() : void
 }
 
 class Player {
     - pawns : unsigned int
     - requirements : array[RequirementCard]
-    - ues : array[UECard]
+    - specializations : array[SpecializationCard]
     + drawRequirementCard() : bool
-    + drawUECard() : bool
+    + drawSpecializationCard() : bool
     + placeRequirements(road : int) : bool
     + pick(id : int)
 }
@@ -75,12 +80,15 @@ class RequirementCard {
 }
 RequirementCard->RequirementType
 
-class UE {
-    + courses : tuple(unsigned int, unsigned int)
+class SpecializationCard {
+    - courseA : int
+    - courseB : int
+    + getCourseA() : int
+    + getCourseB() : int
 }
 
 Card <|-- RequirementCard
-Card <|-- UE
+Card <|-- SpecializationCard
 
 Player -- Card
 
