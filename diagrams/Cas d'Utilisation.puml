@@ -13,7 +13,7 @@ rectangle "Les Aventuriers du Rail" {
   usecase "Terminer la partie" as Terminer
   usecase "Calculer le score final" as Score
   usecase "Évaluer les cursus" as EvaluerDestinations
-  usecase "Attribuer le bonus\ndu chemin le plus long" as Bonus
+  usecase "Attribuer le bonus\ncour le plus long" as Bonus
   usecase "Déterminer le vainqueur" as Vainqueur
 }
 
