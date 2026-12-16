@@ -3,7 +3,8 @@ skinparam classAttributeIconSize 0
 
 ' Jeu
 
-enum RequirementType {
+' CREDITS_LIBRES = PD POUR CARTE = GRIS POUR ROUTES
+enum CourseType {
     CREDITS_LIBRES
     CS
     TM
@@ -12,21 +13,22 @@ enum RequirementType {
     OM
     QC
     ETRANGER
-    GRIS
 }
 
+' todo boucle d'éxécution
 class Game {
-    - revealedCards : RequirementCard[]
-    - deckRequirement : RequirementCard[]
-    - deckSpecialization : SpecializationCard[]
-    - discard : Card[]
+    - revealedCards : CourseCard[]
+    - deckCourse : CourseCard[]
+    - deckCurriculum : CurriculumCard[]
     - players : Player[]
     - nextPlayerId : int
     - gameboard : Gameboard
     - currentPlayerIndex : int
     - remainingLastTurns : int
 
-    + claimRoute(route : Route, chosenColor : RequirementType) : boolean
+    - generateCouseDeck() : CourseCard[]
+    - generateSpecializationDeck() : SpecializationCard[]
+    + claimRoute(route : Route, chosenColor : CourseType) : boolean
     + setup(playerNames : String[], boardName : String) : boolean
     - loadGameboard(name : String) : Gameboard
     - initDecks() : void
@@ -34,12 +36,12 @@ class Game {
 
 class Player {
     - pawns : int
-    - requirements : RequirementCard[]
-    - specializations : SpecializationCard[]
-    + drawRequirementCard() : boolean
-    + drawSpecializationCard() : boolean
-    + placeRequirements(road : int) : boolean
-    + pick(id : int)
+    - courses : CourseCard[]
+    - curriculums : CurriculumCard[]
+    + drawCourseCard() : boolean
+    + drawCurriculumCard() : boolean
+    + placeCourses(road : int) : boolean
+    + pickReveledCard(id : int)
 }
 
 ' note right of Player
@@ -47,24 +49,51 @@ class Player {
 '   draw(type : boolean) type = true (destination) et type = false (locomotive)
 ' end note
 
-class Graph {
-    - cities : todo
-    - roads : todo
+' Credits = pionts / wagons
+class Rules {
+    - creditsPerPlayer : int
+    - minInitalCurriculum : int
+    - endGameThreshold : int
+    - allowDoubleCourses : boolean
+    - longestCourseBonus : int
+    - pointsPerCourseLength : Dictionary<int,int>
+
+    + Rules(playerCount : int)
+    + getPointsPerLength(length : int) : int
+    + isDoubleRouteAllowed() : boolean
 }
 
-class Rules {
-    ()
+struct Specialization {
+    name : String
+    uid : int
 }
+
+struct Course {
+    primaryType : CourseType
+    secondaryType : CourseType
+    lenght : int
+    uid : int
+    isDouble : boolean
+    owner : int
+}
+
+Specialization -> Gameboard : intern
+Course -> Gameboard : intern
 
 class Gameboard {
-    graph : Graph
+    - specialization : Specialization[]
+    - courses : Course[]
+
+    + getSpecialization() : List<City>
+    + getCourses() : List<Route>
+    + getAvailableRoutes(doubleRoutesAllowed : boolean) : List<Route>
+    + areConnected(cityA : City, cityB : City, player : Player) : boolean
+    + calculateLongestPath(player : Player) : int
 }
 
 database Boards {
     
 }
-
-Gameboard o-- Graph
 
 Game *- Rules : intern 
 Game o-- Player
@@ -75,25 +104,32 @@ Game -- Boards
 abstract Card {
     + zoom()
 }
-class RequirementCard {
-    color : RequirementType
+class CourseCard {
+    color : CourseType
 }
-RequirementCard->RequirementType
+CourseCard->CourseType
 
-class SpecializationCard {
+class CurriculumCard {
+    - uid : int
     - courseA : int
     - courseB : int
     + getCourseA() : int
     + getCourseB() : int
+    + getId() : int
 }
 
-Card <|-- RequirementCard
-Card <|-- SpecializationCard
+Card <|-- CourseCard
+Card <|-- CurriculumCard
 
 Player -- Card
 
+' Gameboard herite graph (voir pour trouver une librairie)
+' Specialization herite de sommet
+' Course herite de arrete
+' Classe deck , pour Player et Game
+
 ' Interface graphique
-class GameInterface <<boundary>> {
+class GameGUI <<boundary>> {
     +displayGameboard()
     +displayPlayers()
 }
