@@ -1,0 +1,88 @@
+@startuml Deroulement_Complet
+actor ADMIN
+participant Systeme
+actor Joueur
+
+== Initialisation ==
+ADMIN -> Systeme : Définis le nombre de wagons par joueur
+ADMIN -> Systeme : Définis le nombre de joueurs
+ADMIN -> Systeme : Choix des noms des joueurs
+
+Systeme -> Systeme : Attribution des couleurs
+Systeme -> Systeme : Tire aléatoirement les cartes visibles
+Systeme -> Systeme : Tire aléatoirement les cartes des joueurs
+
+Systeme -> Joueur : Affiche le plateau
+Systeme -> Joueur : Affiche les cartes visibles
+Systeme -> Joueur : Affiche l'interface personnelle de\nchaque joueur
+Systeme -> Systeme : Tire aléatoirement les cartes destinations
+Systeme -> Joueur : Affiche les cartes de destinations
+
+Joueur -> Systeme : Choix de prendre une ou plus\nnouvelles destinations
+
+Systeme -> Systeme : Vérification de la saisie
+Systeme -> Systeme : Ajout des cartes destinations aux joueurs
+
+Systeme -> Joueur : Rafraichir le plateau
+Systeme -> Joueur : Rafraichir les cartes visibles
+
+== Déroulement des tours ==
+loop Tant que la partie n'est pas terminée
+    Joueur -> Systeme : Choix de l'action a faire
+
+    alt Piocher une locomotive visible
+        Joueur -> Systeme : Choix de piocher une locomotives visible
+        Systeme -> Systeme : Retirer la locomotive des cartes visibles
+        Systeme -> Systeme : Ajout carte aléatoire dans\nles cartes visibles
+        Systeme -> Systeme : Ajout de la locomotive aux\ncartes du joueur
+
+    else Piocher un wagon visible
+        Joueur -> Systeme : Choix de piocher un wagon visible
+        Systeme -> Systeme : Retirer le wagon des cartes visibles
+        Systeme -> Systeme : Ajout carte aléatoire dans\nles cartes visibles
+        Systeme -> Systeme : Ajout du wagon aux\ncartes du joueur
+
+        alt Piocher un second wagon visible
+            Joueur -> Systeme : Choix de piocher un wagon visible
+            Systeme -> Systeme : Retirer le wagon des cartes visibles
+            Systeme -> Systeme : Ajout carte aléatoire dans\nles cartes visibles
+            Systeme -> Systeme : Ajout du wagon aux\ncartes du joueur
+        else Fin de tour
+            Joueur -> Systeme : Choix de fin de tour
+        end
+
+    else Piocher des cartes destinations
+        Joueur -> Systeme : Choix de piocher une ou plus\nnouvelles destinations
+        Systeme -> Systeme : Tirer aléatoirement 3 cartes destinations
+        Systeme -> Joueur : Affichage des cartes destinations
+        Joueur -> Systeme : Choix de prendre une ou plus\nnouvelles destinations
+        Systeme -> Systeme : Ajout des cartes destinations au joueur
+
+    else Poser une route
+        Joueur -> Systeme : Choix de poser une route
+        Systeme -> Joueur : Demande quelle route
+        Joueur -> Systeme : Choix de la route a posé
+        Systeme -> Joueur : Demande de la couleur du wagon
+        Systeme -> Systeme : Vérification de la couleur\n de la route
+        Systeme -> Systeme : Vérification si les wagons\nsont disponibles
+        Systeme -> Systeme : Suppression des cartes\nwagons correspondantes
+    end
+
+    Systeme -> Joueur : Rafraichir le plateau
+    Systeme -> Joueur : Rafraichir les cartes visibles
+    Systeme -> Joueur : Rafraichir l'interface personnelle de\nchaque joueur
+    Systeme -> Joueur : Rafraichir les points
+    
+    Systeme -> Systeme : Vérification nombre de\n wagons disponibles >2
+    Systeme -> Systeme : Passage au joueur suivant
+end
+
+== Tour final ==
+
+
+== Fin de partie ==
+Systeme -> Systeme : Calcul final des points
+Systeme -> Joueur : Attributions des points pour le chemin\nle plus long
+Systeme -> Joueur : Bonus et malus de points pour les destinations reliées ou non
+Systeme -> Joueur : Affiche le classement avec les points
+@enduml
