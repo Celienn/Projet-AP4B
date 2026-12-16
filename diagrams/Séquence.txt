@@ -30,13 +30,13 @@ Systeme -> Joueur : Rafraichir les UEs visibles
 loop Tant que la partie n'est pas terminée
     Joueur -> Systeme : Choix de l'action a faire
 
-    alt Piocher une locomotive visible
+    alt Piocher un credit visible
         Joueur -> Systeme : Choix de piocher un credit libre
         Systeme -> Systeme : Retirer la locomotive des UEs visibles
         Systeme -> Systeme : Ajout UE aléatoire dans\nles UEs visibles
         Systeme -> Systeme : Ajout du credit libre aux UEs du joueur
 
-    else Piocher un wagon visible
+    else Piocher une UE visible
         Joueur -> Systeme : Choix de piocher une UE visible
         Systeme -> Systeme : Retirer l'UE des UEs visibles
         Systeme -> Systeme : Ajout UE aléatoire dans\nles UEs visibles
@@ -58,15 +58,15 @@ loop Tant que la partie n'est pas terminée
         Joueur -> Systeme : Choix de prendre une ou plus\nnouveaux cursus
         Systeme -> Systeme : Ajout des cursus au joueur
 
-    else Poser une route
-        Joueur -> Systeme : Choix de poser une route
-        Systeme -> Joueur : Demande quelle route
-        Joueur -> Systeme : Choix de la route a posé
+    else Poser un cours
+        Joueur -> Systeme : Choix de poser un cours
+        Systeme -> Joueur : Demande quel cours
+        Joueur -> Systeme : Choix du cours a posé
         Systeme -> Joueur : Demande de la couleur du UE
-        Systeme -> Systeme : Vérification de la couleur\n de la route
+        Systeme -> Systeme : Vérification de la couleur\n du cours
         Systeme -> Systeme : Vérification si les UEs\nsont disponibles
         Systeme -> Systeme : Suppression des UEs correspondantes
-        Systeme -> Systeme : Ajout des points correspondants\n à la longueur de la route
+        Systeme -> Systeme : Ajout des points correspondants\n à la longueur du cours
     end
 
     Systeme -> Joueur : Rafraichir le plateau
@@ -83,7 +83,7 @@ end
 
 == Fin de partie ==
 Systeme -> Systeme : Calcul final des points
-Systeme -> Joueur : Attributions des points pour la route \n laplus long
+Systeme -> Joueur : Attributions des points pour le cours \n le plus long
 Systeme -> Joueur : Bonus et malus de points pour les cursus reliées ou non
 Systeme -> Joueur : Affiche le classement avec les points
 @enduml
