@@ -66,6 +66,7 @@ loop Tant que la partie n'est pas terminée
         Systeme -> Systeme : Vérification de la couleur\n de la route
         Systeme -> Systeme : Vérification si les wagons\nsont disponibles
         Systeme -> Systeme : Suppression des cartes\nwagons correspondantes
+        Systeme -> Systeme : Ajout des points correspondants\n à la longue de la route
     end
 
     Systeme -> Joueur : Rafraichir le plateau
