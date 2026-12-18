@@ -5,7 +5,7 @@ package "Model" {
     
     ''''''''''' Jeu '''''''''''
 
-    class Game {
+    class Game <<boundary>> {
         - revealedCards : Deck<CourseCard>
         - deckCourse : Deck<CourseCard>
         - deckCurriculum : Deck<CurriculumCard>
@@ -17,6 +17,10 @@ package "Model" {
 
         + claimRoute(route : Route, chosenColor : CourseType) : boolean
         + setup(playerNames : String[], boardName : String) : boolean
+        + getGameboard() : Gameboard
+        + getPlayers() : List<Player>
+        + getCurrentPlayer() : Player
+        + getRevealedCards() : List<CourseCard>
         - loadGameboard(name : String) : Gameboard
         - initDecks() : void
     }
@@ -28,11 +32,13 @@ package "Model" {
         + addCourseCard() : boolean
         + addCurriculumCard() : boolean
         + placeCourses(road : int) : boolean
+        + getPawns() : int
+        + getCourses() : List<CourseCard>
+        + getCurriculums() : List<CurriculumCard>
     }
 
     note right of Player
       pick(id : int) id dans Game->revealedCard
-      draw(type : boolean) type = true (destination) et type = false (locomotive)
     end note
 
     class Rules {
@@ -56,6 +62,7 @@ package "Model" {
         + Deck()
         + draw() : T
         + pick(index : int) : T
+        + getCards() : List<T>
         + isEmpty() : boolean
         + size() : int
         + reset() : boolean
@@ -81,7 +88,8 @@ package "Model" {
     }
 
     '''''''''''' Lib : JGraphT ''''''''''''
-    class Multigraph<V, E> {
+
+    class Multigraph<V, E> <<JGraphT>> {
         + addVertex(vertex : V) : boolean
         + addEdge(source : V, target : V, edge : E) : E
         + containsVertex(vertex : V) : boolean
@@ -134,19 +142,22 @@ package "Model" {
 
     ''''''''''''''''''''''''''
 
-    Gameboard --|> Multigraph
-    Game *-- Rules : intern 
+    Gameboard --|> Multigraph : Specialization, Course
+    Game *-- Rules : intern
     Game *-- "2..5" Player
-    Game o-- Gameboard
-    Game -- Boards
-    CourseCard->CourseType
+    Game *-- Gameboard
+    Game ..> Boards : load
+    Game *-- Deck
+    Deck --o "0..*" Card
+    Player --o "0..*" CourseCard
+    Player --o "0..*" CurriculumCard
+    CourseCard --> CourseType
+    Course --> CourseType
     Card <|-- CourseCard
-    Game --* Deck
     Card <|-- CurriculumCard
-
-    Player -- Card
-    Specialization -> Gameboard : intern
-    Course -> Gameboard : intern
+    Gameboard --* "0..*" Specialization
+    Gameboard --* "0..*" Course
+    Gameboard ..> Player
 }
 
 @enduml
