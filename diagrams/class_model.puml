@@ -15,7 +15,7 @@ package "Model" {
         - currentPlayerIndex : int
         - remainingLastTurns : int
 
-        + claimRoute(route : Route, chosenColor : CourseType) : boolean
+        + claimCourse(course : Course, chosenColor : CourseType) : boolean
         + setup(playerNames : String[], boardName : String) : boolean
         + getGameboard() : Gameboard
         + getPlayers() : List<Player>
@@ -53,7 +53,7 @@ package "Model" {
 
         + Rules(playerCount : int)
         + getPointsPerLength(length : int) : int
-        + isDoubleRouteAllowed() : boolean
+        + isDoubleCourseAllowed() : boolean
     }
 
     abstract Deck<T extends Card> {
@@ -79,11 +79,11 @@ package "Model" {
         type : CourseType
         lenght : int
         uid : int
-        owner : int
+        owner : Player
     }
 
     class Gameboard {
-        + getAvailableRoutes(doubleRoutesAllowed : boolean) : List<Route>
+        + getAvailableCourses(doubleCoursesAllowed : boolean) : List<Course>
         + calculateLongestPath(player : Player) : int
     }
 
@@ -125,7 +125,7 @@ package "Model" {
         + getId() : int
     }
 
-        enum CourseType {
+    enum CourseType {
         CREDITS_LIBRES
         CS
         TM
@@ -143,21 +143,23 @@ package "Model" {
     ''''''''''''''''''''''''''
 
     Gameboard --|> Multigraph : Specialization, Course
-    Game *-- Rules : intern
+    Game *-- "1" Rules : intern
     Game *-- "2..5" Player
-    Game *-- Gameboard
+    Game *-- "1" Gameboard
     Game ..> Boards : load
-    Game *-- Deck
+    Game *-- "3" Deck
     Deck --o "0..*" Card
     Player --o "0..*" CourseCard
     Player --o "0..*" CurriculumCard
     CourseCard --> CourseType
     Course --> CourseType
+    Course "0..*" --* Gameboard
+    Course "0..*" -- "0..1" Player
     Card <|-- CourseCard
     Card <|-- CurriculumCard
-    Gameboard --* "0..*" Specialization
-    Gameboard --* "0..*" Course
+    Gameboard *-- "0..*" Specialization
     Gameboard ..> Player
+
 }
 
 @enduml

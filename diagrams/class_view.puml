@@ -3,29 +3,93 @@ skinparam classAttributeIconSize 0
 
 package "View" {
     class GameGUI <<boundary>> {
-        +displayGameboard()
-        +displayPlayers()
+        - controller : GameController
+        - boardPanel : BoardPanel
+        - courseCardRenderer : CourseCardRenderer
+        - curriculumCardRenderer : CurriculumCardRenderer
+        + GameGUI(controller : GameController)
+        + showSetup() : void
+        + showCurriculumChoice(cards : List<CurriculumCard>) : void
+        + showRanking(scores : Map<Player, Integer>) : void
+        + updateView(state : GameViewData) : void
     }
 
-    interface renderer<T> {
-        + render(T element, context: Panel)
+    class BoardPanel <<boundary>> {
+        - board : BoardViewData
+        - boardRenderer : BoardRenderer
+        + BoardPanel()
+        + setBoard(board : BoardViewData) : void
+        # paintComponent(graphics : Graphics) : void
     }
 
-    class CardRenderer {
-        - {static} CARD_BASE_WIDTH : int
-        - {static} CARD_BASE_HEIGHT : int
-        - scale : double
-        + render(card : Card, contexe : todo, x : int, y : int)
-        + register(todo)
+    class CardPanel<T extends Card> <<boundary>> {
+        - card : T
+        - cardRenderer : CardRenderer<T>
+        + CardPanel(card : T, cardRenderer : CardRenderer<T>)
+        + setCard(card : T) : void
+        # paintComponent(graphics : Graphics) : void
     }
 
-    ' class BoardRenderer {}
+    interface Renderer<T> {
+        + render(element : T, graphics : Graphics2D, bounds : Rectangle) : void
+    }
 
-    GameGUI ..> Game
-    GameGUI ..> CardRenderer
-    ' GameGUI ..> BoardRenderer
-    ' BoardRenderer ..> Gameboard
-    CardRenderer ..> Card : renders
+    abstract class CardRenderer<T extends Card> {
+        # {static} CARD_BASE_WIDTH : int
+        # {static} CARD_BASE_HEIGHT : int
+        # renderBackground(graphics : Graphics2D, bounds : Rectangle) : void
+        + {abstract} render(card : T, graphics : Graphics2D, bounds : Rectangle) : void
+    }
+
+    class CourseCardRenderer {
+        + render(card : CourseCard, graphics : Graphics2D, bounds : Rectangle) : void
+    }
+
+    class CurriculumCardRenderer {
+        + render(card : CurriculumCard, graphics : Graphics2D, bounds : Rectangle) : void
+    }
+
+    class BoardRenderer {
+        + render(board : BoardViewData, graphics : Graphics2D, bounds : Rectangle) : void
+    }
+
+    class GameViewData <<read-only>> {
+        - board : BoardViewData
+        - revealedCards : List<CourseCard>
+        - currentPlayerName : String
+    }
+
+    class BoardViewData <<read-only>> {
+    }
+
+    GameGUI "1" *-- "1" BoardPanel
+    GameGUI "1" *-- "0..*" CardPanel
+    GameGUI "1" *-- "1" CourseCardRenderer
+    GameGUI "1" *-- "1" CurriculumCardRenderer
+    GameViewData "1" *-- "1" BoardViewData
+    BoardPanel "1" *-- "1" BoardRenderer
+    BoardPanel "0..*" --> "1" BoardViewData : affiche
+    CardPanel "0..*" --> "1" CardRenderer : utilise
+    CardPanel "0..1" --> "1" Card : affiche
+    CardRenderer ..|> Renderer
+    CourseCardRenderer --|> CardRenderer
+    CurriculumCardRenderer --|> CardRenderer
+    BoardRenderer ..|> Renderer : BoardViewData
+
+    
+
+    ' BoardPanel --|> JPanel
+    ' BoardRenderer ..> Gameboard : renders
+    ' CardRenderer ..> Card : renders
 }
+
+class JFrame <<Swing>>
+class JPanel <<Swing>>
+
+CardPanel --|> JPanel
+GameGUI --|> JFrame
+GameGUI "1" --> "1" GameController : actions utilisateur
+GameController ..> GameViewData : fournit l'etat
+GameGUI ..> GameViewData : affiche
 
 @enduml
