@@ -3,7 +3,29 @@ skinparam classAttributeIconSize 0
 
 package "Controler" {
 
-    ' todo or gay
+    
+      class gameController {
+        - game : Game
+        - view : GameGUI
+
+        - inputValidation(data : data) : data
+
+        + startGame(playerNames : String[], boardName : String) : void
+        
+        + claimRoute(route : Route, chosenColor : CourseType) : void
+        
+        + drawCourseCard() : void
+        + pickRevealedCourseCard(index : int) : void
+
+        + drawCurriculumCards() : void
+        + chooseCurriculumCards(indices : List<Integer>) : void
+
+        + updateView() : void
+
+    }
+
 }
 
 @enduml
+
+
