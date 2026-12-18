@@ -4,62 +4,23 @@ skinparam classAttributeIconSize 0
 package "Controler" {
 
     
-   class gameController {
-        -model : gameModel
-        -view : gameView
+      class gameController {
+        - game : Game
+        - view : GameGUI
 
-        -inputValidation(data : data) : data
+        - inputValidation(data : data) : data
 
-        +askClaimRoute() : Route, CourseType
-        +getClaimRoute() : Route, CourseType
-        +setClaimRoute(route : Route, chosenColor : CourseType) : void
+        + startGame(playerNames : String[], boardName : String) : void
+        
+        + claimRoute(route : Route, chosenColor : CourseType) : void
+        
+        + drawCourseCard() : void
+        + pickRevealedCourseCard(index : int) : void
 
-        +getGameboard() : Gameboard
-        +setGameboardRendering(gameboard : Gameboard) : void  
+        + drawCurriculumCards() : void
+        + chooseCurriculumCards(indices : List<Integer>) : void
 
-        +getDoubleRouteAllowed() : bool
-        +setDoubleRouteAllowedRendering(answer : bool) : void  
-
-        +getAvailableRoutes() : List<Route>
-        +setAvailableRoutesRendering(availableRoutes : List<Route>) : void  
-
-        +getLongestPath() : int
-        +setLongestPathRendering(longestPath : int) : void  
-
-        +askZoomCard() : int
-        +setZoomCardRendering(id : int) : void  
-
-        +updateView() : void
-        +setRenderingCard(card : Card, contexe : todo, x : int, y : int) : void
-
-    }
-
-
-   class playerController {
-
-        + game.getPlayer(id : int) : Player
-
-
-        -inputValidation(data : data) : data
-
-        +askPlayerName() : String 
-        +setPlayerName(name : String) : void
-
-        +askPlayerCount() : int
-        +setRulesPlayerCount(number : int) : void
-
-        +askPlayerCourseCardChoice(): id
-        +setPlayerCourseCardChoice(position : int) : void
-
-        +askPlayerCurriculumCardChoice() : id
-        +setPlayerCurriculumCardChoice(position : int) : void
-
-        +getPlayerId() : int
-        +getPlayerCard(id : int, courseOrCurriculum : bool) : List<Card>
-
-        +getPlayerPoints() : int
-        +setPlayerPointsRendering(points : int, id : int) : void  
-
+        + updateView() : void
 
     }
 
