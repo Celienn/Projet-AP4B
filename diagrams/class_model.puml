@@ -1,172 +1,152 @@
 @startuml
 skinparam classAttributeIconSize 0
 
-' Jeu
-
-' CREDITS_LIBRES = PD POUR CARTE = GRIS POUR ROUTES
-enum CourseType {
-    CREDITS_LIBRES
-    CS
-    TM
-    ST
-    EC
-    OM
-    QC
-    ETRANGER
-}
-
-' todo boucle d'éxécution
-class Game {
-    - revealedCards : Deck<CourseCard>
-    - deckCourse : Deck<CourseCard>
-    - deckCurriculum : Deck<CurriculumCard>
-    - players : Player[]
-    - nextPlayerId : int
-    - gameboard : Gameboard
-    - currentPlayerIndex : int
-    - remainingLastTurns : int
-
-    + claimRoute(route : Route, chosenColor : CourseType) : boolean
-    + setup(playerNames : String[], boardName : String) : boolean
-    - loadGameboard(name : String) : Gameboard
-    - initDecks() : void
-}
-
-Game --* Deck
-
-class Player {
-    - pawns : int
-    - courses : List<CourseCard>
-    - curriculums : List<CurriculumCard>
-    + addCourseCard() : boolean
-    + addCurriculumCard() : boolean
-    + placeCourses(road : int) : boolean
-}
-
-' note right of Player
-'   pick(id : int) id dans Game->revealedCard
-'   draw(type : boolean) type = true (destination) et type = false (locomotive)
-' end note
-
-' Credits = pionts / wagons
-class Rules {
-    - creditsPerPlayer : int
-    - minInitalCurriculum : int
-    - endGameThreshold : int
-    - revealedCourseCardsCount : int
-    - initialCurriculumCardsPerPlayer : int
-    - allowDoubleCourses : boolean
-    - longestCourseBonus : int
-    - pointsPerCourseLength : Dictionary<int,int>
-
-    + Rules(playerCount : int)
-    + getPointsPerLength(length : int) : int
-    + isDoubleRouteAllowed() : boolean
-}
-
-abstract Deck<T extends Card> {
-    - cards : List<T>
-    + Deck(generator : Supplier<List<T>>)
-    + Deck()
-    + draw() : T
-    + pick(index : int) : T
-    + isEmpty() : boolean
-    + size() : int
-    + reset() : boolean
-    + shuffle() : boolean
-    + sort() : boolean
-}
-
-struct Specialization {
-    name : String
-    uid : int
-}
-
-struct Course {
-    type : CourseType
-    lenght : int
-    uid : int
-    owner : int
-}
-
-' est ce que je dit que c est une classe interne ?
-Specialization -> Gameboard
-Course -> Gameboard
-
-class Gameboard {
-    + getAvailableRoutes(doubleRoutesAllowed : boolean) : List<Route>
-    + calculateLongestPath(player : Player) : int
-}
-
-' Lib : JGraphT
-class Multigraph<V, E> {
-    + addVertex(vertex : V) : boolean
-    + addEdge(source : V, target : V, edge : E) : E
-    + containsVertex(vertex : V) : boolean
-    + containsEdge(edge : E) : boolean
-    + vertexSet() : Set<V>
-    + edgeSet() : Set<E>
-    + edgesOf(vertex : V) : Set<E>
-    + getEdgeSource(edge : E) : V
-    + getEdgeTarget(edge : E) : V
-}
-
-database Boards {
+package "Model" {
     
+    ''''''''''' Jeu '''''''''''
+
+    class Game {
+        - revealedCards : Deck<CourseCard>
+        - deckCourse : Deck<CourseCard>
+        - deckCurriculum : Deck<CurriculumCard>
+        - players : Player[]
+        - nextPlayerId : int
+        - gameboard : Gameboard
+        - currentPlayerIndex : int
+        - remainingLastTurns : int
+
+        + claimRoute(route : Route, chosenColor : CourseType) : boolean
+        + setup(playerNames : String[], boardName : String) : boolean
+        - loadGameboard(name : String) : Gameboard
+        - initDecks() : void
+    }
+
+    class Player {
+        - pawns : int
+        - courses : List<CourseCard>
+        - curriculums : List<CurriculumCard>
+        + addCourseCard() : boolean
+        + addCurriculumCard() : boolean
+        + placeCourses(road : int) : boolean
+    }
+
+    note right of Player
+      pick(id : int) id dans Game->revealedCard
+      draw(type : boolean) type = true (destination) et type = false (locomotive)
+    end note
+
+    class Rules {
+        - coursesPerPlayer : int
+        - minInitalCurriculum : int
+        - endGameThreshold : int
+        - revealedCourseCardsCount : int
+        - initialCurriculumCardsPerPlayer : int
+        - allowDoubleCourses : boolean
+        - longestCourseBonus : int
+        - pointsPerCourseLength : Dictionary<int,int>
+
+        + Rules(playerCount : int)
+        + getPointsPerLength(length : int) : int
+        + isDoubleRouteAllowed() : boolean
+    }
+
+    abstract Deck<T extends Card> {
+        - cards : List<T>
+        + Deck(generator : Supplier<List<T>>)
+        + Deck()
+        + draw() : T
+        + pick(index : int) : T
+        + isEmpty() : boolean
+        + size() : int
+        + reset() : boolean
+        + shuffle() : boolean
+        + sort() : boolean
+    }
+
+    struct Specialization {
+        name : String
+        uid : int
+    }
+
+    struct Course {
+        type : CourseType
+        lenght : int
+        uid : int
+        owner : int
+    }
+
+    class Gameboard {
+        + getAvailableRoutes(doubleRoutesAllowed : boolean) : List<Route>
+        + calculateLongestPath(player : Player) : int
+    }
+
+    '''''''''''' Lib : JGraphT ''''''''''''
+    class Multigraph<V, E> {
+        + addVertex(vertex : V) : boolean
+        + addEdge(source : V, target : V, edge : E) : E
+        + containsVertex(vertex : V) : boolean
+        + containsEdge(edge : E) : boolean
+        + vertexSet() : Set<V>
+        + edgeSet() : Set<E>
+        + edgesOf(vertex : V) : Set<E>
+        + getEdgeSource(edge : E) : V
+        + getEdgeTarget(edge : E) : V
+    }
+
+    '''''''''''''''''''''''''''''''''''''''
+
+    database Boards {
+        
+    }
+
+    ''''''''' Cartes ''''''''''
+
+    abstract Card {
+        + zoom()
+    }
+    class CourseCard {
+        color : CourseType
+    }
+
+    class CurriculumCard {
+        - uid : int
+        - courseA : int
+        - courseB : int
+        + getCourseA() : int
+        + getCourseB() : int
+        + getId() : int
+    }
+
+        enum CourseType {
+        CREDITS_LIBRES
+        CS
+        TM
+        ST
+        EC
+        OM
+        QC
+        ETRANGER
+    }
+
+    note right of CourseType
+      CREDITS_LIBRES = PD POUR CARTE = GRIS POUR ROUTES
+    end note
+
+    ''''''''''''''''''''''''''
+
+    Gameboard --|> Multigraph
+    Game *-- Rules : intern 
+    Game *-- "2..5" Player
+    Game o-- Gameboard
+    Game -- Boards
+    CourseCard->CourseType
+    Card <|-- CourseCard
+    Game --* Deck
+    Card <|-- CurriculumCard
+
+    Player -- Card
+    Specialization -> Gameboard : intern
+    Course -> Gameboard : intern
 }
-
-' Cartes
-abstract Card {
-    + zoom()
-}
-class CourseCard {
-    color : CourseType
-}
-
-class CurriculumCard {
-    - uid : int
-    - courseA : int
-    - courseB : int
-    + getCourseA() : int
-    + getCourseB() : int
-    + getId() : int
-}
-
-' Interface graphique
-class GameGUI <<boundary>> {
-    +displayGameboard()
-    +displayPlayers()
-}
-
-interface renderer<T> {
-    + render(T element, context: Panel)
-}
-
-class CardRenderer {
-    - {static} CARD_BASE_WIDTH : int
-    - {static} CARD_BASE_HEIGHT : int
-    - scale : double
-    + render(card : Card, contexe : todo, x : int, y : int)
-    + register(todo)
-}
-
-' class BoardRenderer {}
-
-Gameboard --|> Multigraph
-Game *-- Rules : intern 
-Game *-- "2..5" Player
-Game o-- Gameboard
-Game -- Boards
-CourseCard->CourseType
-Card <|-- CourseCard
-Card <|-- CurriculumCard
-
-Player -- Card
-GameGUI ..> Game
-GameGUI ..> CardRenderer
-' GameGUI ..> BoardRenderer
-' BoardRenderer ..> Gameboard
-CardRenderer ..> Card : renders
-
 
 @enduml

@@ -1,6 +1,31 @@
 @startuml
 skinparam classAttributeIconSize 0
 
+package "View" {
+    class GameGUI <<boundary>> {
+        +displayGameboard()
+        +displayPlayers()
+    }
 
+    interface renderer<T> {
+        + render(T element, context: Panel)
+    }
+
+    class CardRenderer {
+        - {static} CARD_BASE_WIDTH : int
+        - {static} CARD_BASE_HEIGHT : int
+        - scale : double
+        + render(card : Card, contexe : todo, x : int, y : int)
+        + register(todo)
+    }
+
+    ' class BoardRenderer {}
+
+    GameGUI ..> Game
+    GameGUI ..> CardRenderer
+    ' GameGUI ..> BoardRenderer
+    ' BoardRenderer ..> Gameboard
+    CardRenderer ..> Card : renders
+}
 
 @enduml

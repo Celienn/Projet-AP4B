@@ -1,6 +1,9 @@
 @startuml
 skinparam classAttributeIconSize 0
 
+package "Controler" {
 
+    ' todo or gay
+}
 
 @enduml
