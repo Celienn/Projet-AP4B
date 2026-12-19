@@ -1,5 +1,6 @@
-@startuml
+@startuml Diagramme de classe View
 skinparam classAttributeIconSize 0
+skinparam linetype ortho
 
 package "View" {
     class GameGUI <<boundary>> {
@@ -69,13 +70,12 @@ package "View" {
     GameViewData "1" *-- "1" BoardViewData
     BoardPanel "1" *-- "1" BoardRenderer
     BoardPanel "0..*" --> "1" BoardViewData : affiche
-    CardPanel "0..*" --> "1" CardRenderer : utilise
-    CardPanel "0..1" --> "1" Card : affiche
+    CardPanel "0..*" --> "1" CardRenderer
     CardRenderer ..|> Renderer
     CourseCardRenderer --|> CardRenderer
     CurriculumCardRenderer --|> CardRenderer
-    BoardRenderer ..|> Renderer : BoardViewData
-
+    BoardRenderer ..|> Renderer
+    GameGUI ..> GameViewData : affiche
     
 
     ' BoardPanel --|> JPanel
@@ -83,13 +83,12 @@ package "View" {
     ' CardRenderer ..> Card : renders
 }
 
-class JFrame <<Swing>>
-class JPanel <<Swing>>
+' class JFrame <<Swing>>
+' class JPanel <<Swing>>
 
-CardPanel --|> JPanel
-GameGUI --|> JFrame
-GameGUI "1" --> "1" GameController : actions utilisateur
-GameController ..> GameViewData : fournit l'etat
-GameGUI ..> GameViewData : affiche
+' CardPanel --|> JPanel
+' GameGUI --|> JFrame
+' GameGUI "1" --> "1" GameController : actions utilisateur
+' GameController ..> GameViewData : fournit l'etat
 
 @enduml

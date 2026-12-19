@@ -1,11 +1,12 @@
-@startuml
+@startuml Diagramme de classe Model
 skinparam classAttributeIconSize 0
+' skinparam linetype ortho
 
 package "Model" {
     
     ''''''''''' Jeu '''''''''''
 
-    class Game <<boundary>> {
+    class Game {
         - revealedCards : Deck<CourseCard>
         - deckCourse : Deck<CourseCard>
         - deckCurriculum : Deck<CurriculumCard>
