@@ -26,7 +26,7 @@ package fr.utbm.ap4b.model;
 // }
 
 
-public class CurriculumCard {
+public class CurriculumCard extends Card {
     private int id;
     private Specialization SpecializationA; // Objet ? Référence ? id ?
     private Specialization SpecializationB;

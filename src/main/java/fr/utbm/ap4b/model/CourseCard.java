@@ -1,7 +1,7 @@
 package fr.utbm.ap4b.model;
 
 
-public class CourseCard {
+public class CourseCard extends Card {
     private CourseType color;
 
     public CourseCard(String type) {
