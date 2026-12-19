@@ -15,13 +15,20 @@ Systeme -> Systeme : Tire aléatoirement les 4 UEs des joueurs
 Systeme -> Joueur : Affiche le plateau
 Systeme -> Joueur : Affiche les UEs visibles
 Systeme -> Joueur : Affiche l'interface personnelle de\nchaque joueur
-Systeme -> Systeme : Tire aléatoirement les cursus
-Systeme -> Joueur : Affiche les cursus
-
-Joueur -> Systeme : Choix de prendre une ou plus\n nouveaux cursus
-
-Systeme -> Systeme : Vérification de la saisie
-Systeme -> Systeme : Ajout des cursus aux joueurs
+loop Pour chaque joueur
+    Systeme -> Systeme : Tire aléatoirement 3 cursus
+    Systeme -> Joueur : Affiche les cursus
+    loop Jusqu'à une sélection valide
+        Joueur -> Systeme : Choix des cursus à conserver
+        Systeme -> Systeme : Vérification de la sélection
+        alt Sélection invalide
+            Systeme -> Joueur : Demande une nouvelle sélection
+        else Sélection valide
+            Systeme -> Systeme : Ajout des cursus au joueur
+            Systeme -> Systeme : Retour des autres sous la pioche
+        end
+    end
+end
 
 Systeme -> Joueur : Rafraichir le plateau
 Systeme -> Joueur : Rafraichir les UEs visibles
@@ -53,10 +60,22 @@ loop Tant que la partie n'est pas terminée
 
     else Piocher des cartes cursus
         Joueur -> Systeme : Choix de piocher une ou plus\nnouveaux cursus
-        Systeme -> Systeme : Tirer aléatoirement 3 cursus
-        Systeme -> Joueur : Affichage des cursus
-        Joueur -> Systeme : Choix de prendre une ou plus\nnouveaux cursus
-        Systeme -> Systeme : Ajout des cursus au joueur
+        Systeme -> Systeme : Tirer jusqu'à 3 cursus disponibles
+        alt Au moins un cursus disponible
+            Systeme -> Joueur : Affichage des cursus
+            loop Jusqu'à une sélection valide
+                Joueur -> Systeme : Choix d'au moins un cursus
+                Systeme -> Systeme : Vérification de la sélection
+                alt Sélection invalide
+                    Systeme -> Joueur : Demande une nouvelle sélection
+                else Sélection valide
+                    Systeme -> Systeme : Ajout des cursus au joueur
+                    Systeme -> Systeme : Retour des autres sous la pioche
+                end
+            end
+        else Aucun cursus disponible
+            Systeme -> Joueur : Demande de choisir une autre action
+        end
 
     else Poser un cours
         Joueur -> Systeme : Choix de poser un cours
