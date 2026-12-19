@@ -14,7 +14,7 @@ package "Controller" {
         + endTurn() : void
         + drawCurriculumCards() : void
         + chooseCurriculumCards(indices : List<Integer>) : void
-        + claimCourse(courseUid : int, chosenColor : CourseType) : void
+        + claimCourse(courseId : int, chosenColor : CourseType) : void
 
         - updateView() : void
         - buildViewData() : GameViewData
@@ -34,7 +34,7 @@ package "View" {
         + endTurn() : void
         + drawCurriculumCards() : void
         + chooseCurriculumCards(indices : List<Integer>) : void
-        + claimCourse(courseUid : int, chosenColor : CourseType) : void
+        + claimCourse(courseId : int, chosenColor : CourseType) : void
     }
     class GameViewData
 }
