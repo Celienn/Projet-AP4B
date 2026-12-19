@@ -4,29 +4,30 @@ skinparam classAttributeIconSize 0
 package "Controler" {
 
     
-      class gameController {
+      class modelController {
         - game : Game
         - view : GameGUI
 
+        - checkIfCurrentPlayerTurn(id : int) : bool 'Permet d'autoriser une action si c'est le tour du joueur
+
         - inputValidation(data : data) : data
 
-        + joinGame(gameId : int) : void
-        + createGame() : void
-        + selectParameters(args...) : void
-        + startGame(playerNames : String[], boardName : String) : void
+
+        + joinGame(gameId : int) : void ?
+        + createGame() : void ?
+        + selectParameters(args...) : void ?
         
-        
-        + drawCourseCard() : void
-        + pickRevealedCourseCard(index : int) : void
 
-        + drawCurriculumCards() : void
-        + chooseCurriculumCards(indices : List<Integer>) : void
-
-        + claimRoute(route : Route, chosenColor : CourseType) : void
-
-        + updateView() : void
+        + ListenerViewStartGame(playerNames : String[], boardName : String) : void
+        + callModelDrawCourseCard() : void
+        + callModelPickRevealedCourseCard(index : int) : void
+        + callModelDrawCurriculumCards() : void
+        + callModelChooseCurriculumCards(indices : List<Integer>) : void
+        + callModelClaimCourse(courseUid : int, chosenColor : CourseType) : void
 
     }
+
+ 
 
 }
 
