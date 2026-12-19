@@ -4,14 +4,18 @@ skinparam linetype ortho
 
 package "View" {
     class GameGUI <<boundary>> {
-        - controller : GameController
         - boardPanel : BoardPanel
+        - playersPanel : PlayersPanel
+        - handPanel : HandPanel
+        - revealedCardsPanel : RevealedCardsPanel
+        - curriculumPanel : CurriculumPanel
+        - controlsPanel : GameControlsPanel
         - courseCardRenderer : CourseCardRenderer
         - curriculumCardRenderer : CurriculumCardRenderer
-        + GameGUI(controller : GameController)
+        + GameGUI()
         + showSetup() : void
-        + showCurriculumChoice(cards : List<CurriculumCard>) : void
-        + showRanking(scores : Map<Player, Integer>) : void
+        + showCurriculumChoice(cards : List<CurriculumCardViewData>) : void
+        + showRanking(players : List<PlayerViewData>) : void
         + updateView(state : GameViewData) : void
     }
 
@@ -23,7 +27,29 @@ package "View" {
         # paintComponent(graphics : Graphics) : void
     }
 
-    class CardPanel<T extends Card> <<boundary>> {
+    class PlayersPanel <<boundary>> {
+        - playerPanels : List<PlayerPanel>
+        + setPlayers(players : List<PlayerViewData>) : void
+    }
+
+    class PlayerPanel <<boundary>> {
+        - player : PlayerViewData
+        + setPlayer(player : PlayerViewData) : void
+    }
+
+    abstract class CardCollectionPanel<T extends CardViewData> <<boundary>> {
+        - cardPanels : List<CardPanel<T>>
+        - cardRenderer : CardRenderer<T>
+        + setCards(cards : List<T>) : void
+    }
+
+    class HandPanel <<boundary>>
+    class RevealedCardsPanel <<boundary>>
+    class CurriculumPanel <<boundary>>
+
+    class GameControlsPanel <<boundary>>
+
+    class CardPanel<T extends CardViewData> <<boundary>> {
         - card : T
         - cardRenderer : CardRenderer<T>
         + CardPanel(card : T, cardRenderer : CardRenderer<T>)
@@ -35,7 +61,7 @@ package "View" {
         + render(element : T, graphics : Graphics2D, bounds : Rectangle) : void
     }
 
-    abstract class CardRenderer<T extends Card> {
+    abstract class CardRenderer<T extends CardViewData> {
         # {static} CARD_BASE_WIDTH : int
         # {static} CARD_BASE_HEIGHT : int
         # renderBackground(graphics : Graphics2D, bounds : Rectangle) : void
@@ -43,11 +69,11 @@ package "View" {
     }
 
     class CourseCardRenderer {
-        + render(card : CourseCard, graphics : Graphics2D, bounds : Rectangle) : void
+        + render(card : CourseCardViewData, graphics : Graphics2D, bounds : Rectangle) : void
     }
 
     class CurriculumCardRenderer {
-        + render(card : CurriculumCard, graphics : Graphics2D, bounds : Rectangle) : void
+        + render(card : CurriculumCardViewData, graphics : Graphics2D, bounds : Rectangle) : void
     }
 
     class BoardRenderer {
@@ -56,39 +82,105 @@ package "View" {
 
     class GameViewData <<read-only>> {
         - board : BoardViewData
-        - revealedCards : List<CourseCard>
-        - currentPlayerName : String
+        - players : List<PlayerViewData>
+        - currentPlayerId : int
+        - revealedCourseCards : List<CourseCardViewData>
+        - handCourseCards : List<CourseCardViewData>
+        - curriculumCards : List<CurriculumCardViewData>
+        - remainingLastTurns : int
     }
 
     class BoardViewData <<read-only>> {
+        - specializations : List<SpecializationViewData>
+        - courses : List<CourseViewData>
+    }
+
+    class SpecializationViewData <<read-only>> {
+        - uid : int
+        - name : String
+        - x : int
+        - y : int
+    }
+
+    class CourseViewData <<read-only>> {
+        - uid : int
+        - sourceUid : int
+        - targetUid : int
+        - length : int
+        - type : CourseType
+        - ownerPlayerId : Integer
+    }
+
+    class PlayerViewData <<read-only>> {
+        - id : int
+        - name : String
+        - score : int
+        - pawnsRemaining : int
+    }
+
+    abstract class CardViewData <<read-only>> {
+        - uid : int
+    }
+
+    class CourseCardViewData <<read-only>> {
+        - color : CourseType
+    }
+
+    class CurriculumCardViewData <<read-only>> {
+        - courseAName : String
+        - courseBName : String
+        - points : int
+        - completed : boolean
     }
 
     GameGUI "1" *-- "1" BoardPanel
-    GameGUI "1" *-- "0..*" CardPanel
+    GameGUI "1" *-- "1" PlayersPanel
+    GameGUI "1" *-- "1" HandPanel
+    GameGUI "1" *-- "1" RevealedCardsPanel
+    GameGUI "1" *-- "1" CurriculumPanel
+    GameGUI "1" *-- "1" GameControlsPanel
     GameGUI "1" *-- "1" CourseCardRenderer
     GameGUI "1" *-- "1" CurriculumCardRenderer
     GameViewData "1" *-- "1" BoardViewData
     BoardPanel "1" *-- "1" BoardRenderer
     BoardPanel "0..*" --> "1" BoardViewData : affiche
-    CardPanel "0..*" --> "1" CardRenderer
+    PlayersPanel "1" *-- "2..5" PlayerPanel
+    PlayerPanel "0..*" --> "1" PlayerViewData
+    CardCollectionPanel "1" *-- "0..*" CardPanel
+    CardCollectionPanel "0..*" --> "1" CardRenderer
+    HandPanel --|> CardCollectionPanel : CourseCardViewData
+    RevealedCardsPanel --|> CardCollectionPanel : CourseCardViewData
+    CurriculumPanel --|> CardCollectionPanel : CurriculumCardViewData
     CardRenderer ..|> Renderer
     CourseCardRenderer --|> CardRenderer
     CurriculumCardRenderer --|> CardRenderer
     BoardRenderer ..|> Renderer
-    GameGUI ..> GameViewData : affiche
+    CardViewData <|-- CourseCardViewData
+    CardViewData <|-- CurriculumCardViewData
+    BoardViewData "1" *-- "0..*" SpecializationViewData
+    BoardViewData "1" *-- "0..*" CourseViewData
     
+    CourseCardRenderer ..> CourseCardViewData : render
+    CurriculumCardRenderer ..> CurriculumCardViewData : render
+    BoardRenderer ..> BoardViewData : render
 
-    ' BoardPanel --|> JPanel
-    ' BoardRenderer ..> Gameboard : renders
-    ' CardRenderer ..> Card : renders
+    GameGUI ..> GameViewData : affiche
+
 }
 
-' class JFrame <<Swing>>
-' class JPanel <<Swing>>
+class JFrame <<Swing>>
+class JPanel <<Swing>>
 
-' CardPanel --|> JPanel
-' GameGUI --|> JFrame
-' GameGUI "1" --> "1" GameController : actions utilisateur
+GameGUI --|> JFrame
+BoardPanel --|> JPanel
+PlayersPanel --|> JPanel
+PlayerPanel --|> JPanel
+CardCollectionPanel --|> JPanel
+CardPanel --|> JPanel
+GameControlsPanel --|> JPanel
+
+' GameGUI --> GameController : actions utilisateur
 ' GameController ..> GameViewData : fournit l'etat
+' GameController ..> Game : lit le modele et traite les actions
 
 @enduml
