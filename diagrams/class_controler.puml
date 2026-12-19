@@ -1,36 +1,49 @@
-@startuml
+@startuml Diagramme de classe Controller
 skinparam classAttributeIconSize 0
+skinparam linetype ortho
 
-package "Controler" {
-
-    
-      class modelController {
+package "Controller" {
+    class GameController <<controller>> {
         - game : Game
         - view : GameGUI
 
-        - checkIfCurrentPlayerTurn(id : int) : bool 'Permet d'autoriser une action si c'est le tour du joueur
+        + GameController(game : Game, view : GameGUI)
+        + startGame(playerNames : String[], boardName : String) : void
+        + drawCourseCard() : void
+        + pickRevealedCourseCard(index : int) : void
+        + endTurn() : void
+        + drawCurriculumCards() : void
+        + chooseCurriculumCards(indices : List<Integer>) : void
+        + claimCourse(courseUid : int, chosenColor : CourseType) : void
 
-        - inputValidation(data : data) : data
-
-
-        + joinGame(gameId : int) : void ?
-        + createGame() : void ?
-        + selectParameters(args...) : void ?
-        
-
-        + ListenerViewStartGame(playerNames : String[], boardName : String) : void
-        + callModelDrawCourseCard() : void
-        + callModelPickRevealedCourseCard(index : int) : void
-        + callModelDrawCurriculumCards() : void
-        + callModelChooseCurriculumCards(indices : List<Integer>) : void
-        + callModelClaimCourse(courseUid : int, chosenColor : CourseType) : void
-
+        - updateView() : void
+        - buildViewData() : GameViewData
     }
-
- 
-
 }
 
+package "Model" {
+    class Game <<model>>
+}
+
+package "View" {
+    class GameGUI <<view>>
+    interface GameInputListener <<view contract>> {
+        + startGame(playerNames : String[], boardName : String) : void
+        + drawCourseCard() : void
+        + pickRevealedCourseCard(index : int) : void
+        + endTurn() : void
+        + drawCurriculumCards() : void
+        + chooseCurriculumCards(indices : List<Integer>) : void
+        + claimCourse(courseUid : int, chosenColor : CourseType) : void
+    }
+    class GameViewData
+}
+
+GameController ..|> GameInputListener
+GameController "1" --> "1" Game
+GameController "1" --> "1" GameGUI : rafraîchit
+GameController ..> GameViewData : construit
+GameGUI ..> GameInputListener
+GameGUI ..> GameViewData : affiche
+
 @enduml
-
-
