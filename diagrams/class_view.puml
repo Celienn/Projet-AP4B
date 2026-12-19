@@ -13,6 +13,7 @@ package "View" {
         - courseCardRenderer : CourseCardRenderer
         - curriculumCardRenderer : CurriculumCardRenderer
         - inputListener : GameInputListener
+        - selectedCourseColor : CourseType
         + GameGUI()
         + setInputListener(listener : GameInputListener) : void
         + showSetup() : void
@@ -24,6 +25,7 @@ package "View" {
         - onPickRevealedCourseCard(index : int) : void
         - onDrawCurriculumCards() : void
         - onChooseCurriculumCards(indices : List<Integer>) : void
+        - onHandColorSelected(color : CourseType) : void
         - onCourseSelected(courseUid : int) : void
     }
 
@@ -61,7 +63,10 @@ package "View" {
         + setCards(cards : List<T>) : void
     }
 
-    class HandPanel <<boundary>>
+    class HandPanel <<boundary>> {
+        + setColorSelectionListener(listener : Consumer<CourseType>) : void
+        - onCardSelected(card : CourseCardViewData) : void
+    }
     class RevealedCardsPanel <<boundary>> {
         + setCardSelectionListener(listener : Consumer<Integer>) : void
     }
