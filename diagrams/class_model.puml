@@ -16,7 +16,6 @@ package "Model" {
         - currentPlayerIndex : int
         - remainingLastTurns : int
 
-        + claimCourse(course : Course, chosenColor : CourseType) : boolean
         + setup(playerNames : String[], boardName : String) : boolean
         + getGameboard() : Gameboard
         + getPlayers() : List<Player>
@@ -34,7 +33,7 @@ package "Model" {
         + Player(id : int, paws : int)
         + addCourseCard() : boolean
         + addCurriculumCard() : boolean
-        + placeCourses(road : int) : boolean
+        + placeCourses(course : int) : boolean
         + getPawns() : int
         + getId() : int
         + getCourses() : List<CourseCard>
@@ -89,6 +88,7 @@ package "Model" {
     class Gameboard {
         + getAvailableCourses(doubleCoursesAllowed : boolean) : List<Course>
         + calculateLongestPath(player : Player) : int
+        + claimCourse(course : Course, chosenColor : CourseType) : boolean
     }
 
     '''''''''''' Lib : JGraphT ''''''''''''
@@ -153,6 +153,7 @@ package "Model" {
     Player --o "0..*" CurriculumCard
     CourseCard --> CourseType
     Course --> CourseType
+    Gameboard --> CourseType
     Course "0..*" --* Gameboard
     Card <|-- CourseCard
     Card <|-- CurriculumCard
