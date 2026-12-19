@@ -13,30 +13,42 @@ package "Model" {
         - players : Player[]
         - nextPlayerId : int
         - gameboard : Gameboard
-        - currentPlayerIndex : int
+        - currentPlayerId : int
         - remainingLastTurns : int
+        - pendingCurriculumCards : List<CurriculumCard>
+        - finalScoresCalculated : boolean
 
         + Game()
         + setup(playerNames : String[], boardName : String) : boolean
+        + drawCourseCard() : boolean
+        + pickRevealedCourseCard(index : int) : boolean
+        + drawCurriculumCards() : List<CurriculumCard>
+        + chooseCurriculumCards(indices : List<Integer>) : boolean
+        + claimCourse(courseId : int, chosenColor : CourseType) : boolean
+        + getRanking() : List<Player>
         + getGameboard() : Gameboard
         + getPlayers() : List<Player>
         + getCurrentPlayer() : Player
         + getRevealedCards() : List<CourseCard>
+        - calculateFinalScores() : void
         - loadGameData(name : String)
         - initDecks() : void
     }
 
     class Player {
         - id : int
+        - score : int
         - pawns : int
         - name : String
         - courses : List<CourseCard>
         - curriculums : List<CurriculumCard>
 
         + Player(id : int, name : String, paws : int)
-        + addCourseCard() : boolean
-        + addCurriculumCard() : boolean
-        + placeCourses(course : int) : boolean
+        + addCourseCard(card : CourseCard) : boolean
+        + addCurriculumCard(card : CurriculumCard) : boolean
+        + placeCourses(cardCount : int, chosenColor : CourseType) : boolean
+        + addScore(points : int) : void
+        + getScore() : int
         + getPawns() : int
         + getName() : String
         + getId() : int
@@ -96,7 +108,8 @@ package "Model" {
         + Gameboard()
         + getAvailableCourses(doubleCoursesAllowed : boolean) : List<Course>
         + calculateLongestPath(player : Player) : int
-        + claimCourse(course : Course, chosenColor : CourseType) : boolean
+        + isCurriculumCompleted(player : Player, curriculum : CurriculumCard) : boolean
+        + claimCourse(course : Course, playerId : int, chosenColor : CourseType) : boolean
     }
 
     '''''''''''' Lib : JGraphT ''''''''''''
@@ -134,10 +147,12 @@ package "Model" {
         - id : int
         - specializationA : int
         - specializationB : int
+        - points : int
 
         + getSpecializationA() : int
         + getSpecializationB() : int
         + getId() : int
+        + getPoints() : int
     }
 
     enum CourseType {
