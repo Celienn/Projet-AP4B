@@ -1,6 +1,6 @@
 @startuml Diagramme de classe Model
 skinparam classAttributeIconSize 0
-' skinparam linetype ortho
+skinparam linetype ortho
 
 package "Model" {
     
@@ -27,20 +27,23 @@ package "Model" {
     }
 
     class Player {
+        - id : int
         - pawns : int
         - courses : List<CourseCard>
         - curriculums : List<CurriculumCard>
+        + Player(id : int, paws : int)
         + addCourseCard() : boolean
         + addCurriculumCard() : boolean
         + placeCourses(road : int) : boolean
         + getPawns() : int
+        + getId() : int
         + getCourses() : List<CourseCard>
         + getCurriculums() : List<CurriculumCard>
     }
 
-    note right of Player
-      pick(id : int) id dans Game->revealedCard
-    end note
+    ' note right of Player
+    '   pick(id : int) id dans Game->revealedCard
+    ' end note
 
     class Rules {
         - coursesPerPlayer : int
@@ -73,14 +76,14 @@ package "Model" {
 
     struct Specialization {
         name : String
-        uid : int
+        id : int
     }
 
     struct Course {
         type : CourseType
         lenght : int
-        uid : int
-        owner : Player
+        id : int
+        ownerId : int
     }
 
     class Gameboard {
@@ -118,7 +121,7 @@ package "Model" {
     }
 
     class CurriculumCard {
-        - uid : int
+        - id : int
         - courseA : int
         - courseB : int
         + getCourseA() : int
@@ -137,10 +140,6 @@ package "Model" {
         ETRANGER
     }
 
-    note right of CourseType
-      CREDITS_LIBRES = PD POUR CARTE = GRIS POUR ROUTES
-    end note
-
     ''''''''''''''''''''''''''
 
     Gameboard --|> Multigraph : Specialization, Course
@@ -155,7 +154,6 @@ package "Model" {
     CourseCard --> CourseType
     Course --> CourseType
     Course "0..*" --* Gameboard
-    Course "0..*" -- "0..1" Player
     Card <|-- CourseCard
     Card <|-- CurriculumCard
     Gameboard *-- "0..*" Specialization
