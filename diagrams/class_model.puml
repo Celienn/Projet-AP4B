@@ -128,11 +128,11 @@ package "Model" {
 
     class CurriculumCard {
         - id : int
-        - courseA : int
-        - courseB : int
+        - specializationA : int
+        - specializationB : int
 
-        + getCourseA() : int
-        + getCourseB() : int
+        + getSpecializationA() : int
+        + getSpecializationB() : int
         + getId() : int
     }
 

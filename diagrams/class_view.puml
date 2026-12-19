@@ -12,11 +12,28 @@ package "View" {
         - controlsPanel : GameControlsPanel
         - courseCardRenderer : CourseCardRenderer
         - curriculumCardRenderer : CurriculumCardRenderer
+        - inputListener : GameInputListener
         + GameGUI()
+        + setInputListener(listener : GameInputListener) : void
         + showSetup() : void
         + showCurriculumChoice(cards : List<CurriculumCardViewData>) : void
         + showRanking(players : List<PlayerViewData>) : void
         + updateView(state : GameViewData) : void
+        - onStartGame(playerNames : String[], boardName : String) : void
+        - onDrawCourseCard() : void
+        - onPickRevealedCourseCard(index : int) : void
+        - onDrawCurriculumCards() : void
+        - onChooseCurriculumCards(indices : List<Integer>) : void
+        - onCourseSelected(courseUid : int) : void
+    }
+
+    interface GameInputListener {
+        + startGame(playerNames : String[], boardName : String) : void
+        + drawCourseCard() : void
+        + pickRevealedCourseCard(index : int) : void
+        + drawCurriculumCards() : void
+        + chooseCurriculumCards(indices : List<Integer>) : void
+        + claimCourse(courseUid : int, chosenColor : CourseType) : void
     }
 
     class BoardPanel <<boundary>> {
@@ -24,6 +41,7 @@ package "View" {
         - boardRenderer : BoardRenderer
         + BoardPanel()
         + setBoard(board : BoardViewData) : void
+        + setCourseSelectionListener(listener : Consumer<Integer>) : void
         # paintComponent(graphics : Graphics) : void
     }
 
@@ -44,10 +62,18 @@ package "View" {
     }
 
     class HandPanel <<boundary>>
-    class RevealedCardsPanel <<boundary>>
-    class CurriculumPanel <<boundary>>
+    class RevealedCardsPanel <<boundary>> {
+        + setCardSelectionListener(listener : Consumer<Integer>) : void
+    }
+    class CurriculumPanel <<boundary>> {
+        + getSelectedIndices() : List<Integer>
+        + setConfirmSelectionListener(listener : Runnable) : void
+    }
 
-    class GameControlsPanel <<boundary>>
+    class GameControlsPanel <<boundary>> {
+        + setDrawCourseCardListener(listener : Runnable) : void
+        + setDrawCurriculumCardsListener(listener : Runnable) : void
+    }
 
     class CardPanel<T extends CardViewData> <<boundary>> {
         - card : T
@@ -141,6 +167,7 @@ package "View" {
     GameGUI "1" *-- "1" GameControlsPanel
     GameGUI "1" *-- "1" CourseCardRenderer
     GameGUI "1" *-- "1" CurriculumCardRenderer
+    GameGUI --> GameInputListener : transmet les actions
     GameViewData "1" *-- "1" BoardViewData
     BoardPanel "1" *-- "1" BoardRenderer
     BoardPanel "0..*" --> "1" BoardViewData : affiche
@@ -179,7 +206,7 @@ CardCollectionPanel --|> JPanel
 CardPanel --|> JPanel
 GameControlsPanel --|> JPanel
 
-' GameGUI --> GameController : actions utilisateur
+' GameController ..|> GameInputListener
 ' GameController ..> GameViewData : fournit l'etat
 ' GameController ..> Game : lit le modele et traite les actions
 
