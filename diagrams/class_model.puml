@@ -29,14 +29,16 @@ package "Model" {
     class Player {
         - id : int
         - pawns : int
+        - name : String
         - courses : List<CourseCard>
         - curriculums : List<CurriculumCard>
 
-        + Player(id : int, paws : int)
+        + Player(id : int, name : String, paws : int)
         + addCourseCard() : boolean
         + addCurriculumCard() : boolean
         + placeCourses(course : int) : boolean
         + getPawns() : int
+        + getName() : String
         + getId() : int
         + getCourses() : List<CourseCard>
         + getCurriculums() : List<CurriculumCard>
