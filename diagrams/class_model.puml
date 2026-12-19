@@ -51,9 +51,11 @@ package "Model" {
     class Rules {
         - coursesPerPlayer : int
         - minInitalCurriculum : int
+        - minCurriculumPerDraw : int
         - endGameThreshold : int
         - revealedCourseCardsCount : int
         - initialCurriculumCardsPerPlayer : int
+        - curriculumCardsPerDraw : int
         - allowDoubleCourses : boolean
         - longestCourseBonus : int
         - pointsPerCourseLength : Dictionary<int,int>
