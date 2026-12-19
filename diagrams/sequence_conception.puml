@@ -1,5 +1,0 @@
-@startuml Sequence Detaillé
-actor ADMIN
-actor Joueur
-
-@enduml

@@ -1,0 +1,201 @@
+@startuml Sequence_Detaille
+title Interaction entre la vue, le contrôleur et le modèle
+
+actor Admin
+actor Joueur
+participant Vue as "GameGUI"
+participant Controleur as "GameController"
+participant Partie as "Game"
+participant Regles as "Rules"
+participant Plateau as "Gameboard"
+participant JoueurActif as "Player actif"
+participant PaquetUE as "Pioche de cartes UE (deckCourse)"
+participant CartesUEVisibles as "Cartes UE visibles (revealedCards)"
+participant PaquetCursus as "deckCurriculum"
+participant DonneesPlateau as "Boards"
+
+== Initialisation ==
+
+Admin -> Vue : saisir les noms et le plateau
+Vue -> Controleur : startGame(playerNames, boardName)
+Controleur -> Partie : setup(playerNames, boardName)
+Partie -> Regles : new Rules(playerCount)
+Partie -> DonneesPlateau : loadGameData(boardName)
+DonneesPlateau --> Partie : donnees du plateau
+Partie -> Partie : initDecks()
+Partie -> PaquetUE : shuffle()
+Partie -> PaquetCursus : shuffle()
+Partie --> Controleur : initialisation reussie
+Controleur -> Controleur : buildViewData()
+Controleur -> Partie : getPlayers()
+Partie --> Controleur : joueurs
+Controleur -> Partie : getCurrentPlayer()
+Partie --> Controleur : joueur actif
+Controleur -> Partie : getGameboard()
+Partie --> Controleur : plateau
+Controleur -> Partie : getRevealedCards()
+Partie --> Controleur : cartes visibles
+Controleur -> Vue : updateView(GameViewData)
+
+
+== Tour de jeu ==
+
+loop Tant que la partie n'est pas terminee
+
+    alt Le joueur pioche des cartes UE
+
+        alt Premiere carte piochee dans le deck de cartes UE
+            Joueur -> Vue : demander une carte UE du deck
+            Vue -> Controleur : drawCourseCard()
+            Controleur -> Partie : drawCourseCard()
+            Partie -> PaquetUE : draw()
+            PaquetUE --> Partie : CourseCard (carte UE)
+        else Premiere carte UE choisie dans la rangee visible
+            Joueur -> Vue : selectionner une carte UE visible
+            Vue -> Controleur : pickRevealedCourseCard(index)
+            Controleur -> Partie : pickRevealedCourseCard(index)
+            Partie -> CartesUEVisibles : pick(index)
+            CartesUEVisibles --> Partie : CourseCard (carte UE)
+            Partie -> PaquetUE : draw()
+            PaquetUE --> Partie : carte UE de remplacement
+            Partie -> Partie : remplacer la carte UE visible
+        end
+
+        Partie -> Partie : courseCardsDrawnThisTurn++
+        Partie -> JoueurActif : addCourseCard(card)
+
+        alt Premiere pioche prise dans la rangee visible et de type CREDITS_LIBRES
+            Partie -> Partie : completeTurn()
+        else Le tour peut continuer
+            alt Le joueur pioche une seconde carte
+                alt Seconde carte piochee dans le deck de cartes UE
+                    Vue -> Controleur : drawCourseCard()
+                    Controleur -> Partie : drawCourseCard()
+                    Partie -> PaquetUE : draw()
+                    PaquetUE --> Partie : CourseCard (carte UE)
+                else Seconde carte choisie parmi les cartes visibles
+                    Joueur -> Vue : selectionner une carte UE visible
+                    Vue -> Controleur : pickRevealedCourseCard(index)
+                    Controleur -> Partie : pickRevealedCourseCard(index)
+                    Partie -> CartesUEVisibles : pick(index)
+                    CartesUEVisibles --> Partie : CourseCard (carte UE)
+                    Partie -> PaquetUE : draw()
+                    PaquetUE --> Partie : carte UE de remplacement
+                    Partie -> Partie : remplacer la carte UE visible
+                end
+                Partie -> Partie : courseCardsDrawnThisTurn++
+                Partie -> JoueurActif : addCourseCard(card)
+                Partie -> Partie : completeTurn()
+            else Le joueur termine apres une carte
+                Joueur -> Vue : demander la fin du tour
+                Vue -> Controleur : endTurn()
+                Controleur -> Partie : endTurn()
+                Partie -> Partie : completeTurn()
+            end
+        end
+
+    else Le joueur pioche des cartes cursus
+
+        Joueur -> Vue : demander de nouveaux cursus
+        Vue -> Controleur : drawCurriculumCards()
+        Controleur -> Partie : drawCurriculumCards()
+        loop Selon curriculumCardsPerDraw
+            Partie -> PaquetCursus : draw()
+            PaquetCursus --> Partie : CurriculumCard
+        end
+        Partie --> Controleur : cartes candidates
+        Controleur -> Controleur : convertir en CurriculumCardViewData
+        Controleur -> Vue : showCurriculumChoice(cards)
+
+        loop Jusqu'a une selection valide
+            Joueur -> Vue : choisir les cursus a conserver
+            Vue -> Controleur : chooseCurriculumCards(indices)
+            Controleur -> Partie : chooseCurriculumCards(indices)
+
+            alt Selection valide
+                loop Pour chaque carte choisie
+                    Partie -> JoueurActif : addCurriculumCard(card)
+                end
+                Partie -> PaquetCursus : cartes non choisies remises dans la pioche
+                Partie -> Partie : completeTurn()
+            else Selection invalide
+                Partie --> Controleur : false
+                Controleur -> Vue : showCurriculumChoice(cards)
+            end
+        end
+
+    else Le joueur reclame une UE
+
+        Joueur -> Vue : choisir une UE et une couleur
+        Vue -> Controleur : claimCourse(courseId, chosenColor)
+        Controleur -> Partie : claimCourse(courseId, chosenColor)
+        Partie -> Regles : isDoubleCourseAllowed()
+        Regles --> Partie : double UE autorisee
+        Partie -> Plateau : getAvailableCourses(doubleCoursesAllowed)
+        Plateau --> Partie : UEs disponibles
+        Partie -> Partie : retrouver l'UE demandee
+        Partie -> JoueurActif : placeCourses(cardCount, chosenColor)
+
+        alt UE disponible et paiement valide
+            JoueurActif --> Partie : true
+            Partie -> JoueurActif : getId()
+            JoueurActif --> Partie : playerId
+            Partie -> Plateau : claimCourse(course, playerId, chosenColor)
+            Plateau --> Partie : true
+            Partie -> Regles : getPointsPerLength(length)
+            Regles --> Partie : points
+            Partie -> JoueurActif : addScore(points)
+            Partie -> JoueurActif : getPawns()
+            JoueurActif --> Partie : pions restants
+            opt pions restants <= endGameThreshold et finalRoundStarted == false
+                Partie -> Partie : startFinalRound()
+                Partie -> Partie : remainingLastTurns = players.size()
+            end
+
+            Partie -> Partie : completeTurn()
+        else UE indisponible ou paiement impossible
+            Partie --> Controleur : false
+        end
+    end
+
+    Controleur -> Partie : isGameOver()
+    Partie --> Controleur : gameOver
+
+    opt Partie non terminee
+        Controleur -> Controleur : buildViewData()
+        Controleur -> Vue : updateView(GameViewData)
+    end
+end
+
+== Fin de partie ==
+
+Partie -> Partie : finishGame()
+Partie -> Partie : calculateFinalScores()
+
+loop Pour chaque joueur
+    Partie -> Plateau : calculateLongestPath(player)
+    Plateau --> Partie : longueur du plus long chemin
+    Partie -> JoueurActif : getCurriculums()
+    JoueurActif --> Partie : cursus du joueur
+
+    loop Pour chaque cursus
+        Partie -> Plateau : isCurriculumCompleted(player, curriculum)
+        Plateau --> Partie : cursus complete ou non
+
+        alt Cursus complete
+            Partie -> JoueurActif : addScore(points)
+        else Cursus incomplet
+            Partie -> JoueurActif : addScore(-points)
+        end
+    end
+end
+
+Partie -> JoueurActif : addScore(points)
+Partie -> Partie : finalScoresCalculated = true
+
+Controleur -> Partie : getRanking()
+Partie --> Controleur : joueurs tries par score
+Controleur -> Controleur : buildViewData()
+Controleur -> Vue : showRanking(players)
+
+@enduml
