@@ -16,12 +16,13 @@ package "Model" {
         - currentPlayerIndex : int
         - remainingLastTurns : int
 
+        + Game()
         + setup(playerNames : String[], boardName : String) : boolean
         + getGameboard() : Gameboard
         + getPlayers() : List<Player>
         + getCurrentPlayer() : Player
         + getRevealedCards() : List<CourseCard>
-        - loadGameboard(name : String) : Gameboard
+        - loadGameData(name : String)
         - initDecks() : void
     }
 
@@ -30,6 +31,7 @@ package "Model" {
         - pawns : int
         - courses : List<CourseCard>
         - curriculums : List<CurriculumCard>
+
         + Player(id : int, paws : int)
         + addCourseCard() : boolean
         + addCurriculumCard() : boolean
@@ -61,6 +63,7 @@ package "Model" {
 
     abstract Deck<T extends Card> {
         - cards : List<T>
+
         + Deck(generator : Supplier<List<T>>)
         + Deck()
         + draw() : T
@@ -86,6 +89,7 @@ package "Model" {
     }
 
     class Gameboard {
+        + Gameboard()
         + getAvailableCourses(doubleCoursesAllowed : boolean) : List<Course>
         + calculateLongestPath(player : Player) : int
         + claimCourse(course : Course, chosenColor : CourseType) : boolean
@@ -94,6 +98,7 @@ package "Model" {
     '''''''''''' Lib : JGraphT ''''''''''''
 
     class Multigraph<V, E> <<JGraphT>> {
+        + Multigraph(Supplier<V> vertexSupplier, Supplier<E> edgeSupplier, boolean weighted)
         + addVertex(vertex : V) : boolean
         + addEdge(source : V, target : V, edge : E) : E
         + containsVertex(vertex : V) : boolean
@@ -113,17 +118,19 @@ package "Model" {
 
     ''''''''' Cartes ''''''''''
 
-    abstract Card {
-        + zoom()
-    }
+    abstract Card {}
+
     class CourseCard {
-        color : CourseType
+        - color : CourseType
+
+        + getType() : CourseType
     }
 
     class CurriculumCard {
         - id : int
         - courseA : int
         - courseB : int
+
         + getCourseA() : int
         + getCourseB() : int
         + getId() : int
