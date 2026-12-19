@@ -15,6 +15,9 @@ package "Model" {
         - gameboard : Gameboard
         - currentPlayerId : int
         - remainingLastTurns : int
+        - courseCardsDrawnThisTurn : int
+        - finalRoundStarted : boolean
+        - gameOver : boolean
         - pendingCurriculumCards : List<CurriculumCard>
         - finalScoresCalculated : boolean
 
@@ -22,14 +25,22 @@ package "Model" {
         + setup(playerNames : String[], boardName : String) : boolean
         + drawCourseCard() : boolean
         + pickRevealedCourseCard(index : int) : boolean
+        + endTurn() : boolean
         + drawCurriculumCards() : List<CurriculumCard>
         + chooseCurriculumCards(indices : List<Integer>) : boolean
         + claimCourse(courseId : int, chosenColor : CourseType) : boolean
+        + canEndTurn() : boolean
+        + isFinalRoundStarted() : boolean
+        + getRemainingLastTurns() : int
+        + isGameOver() : boolean
         + getRanking() : List<Player>
         + getGameboard() : Gameboard
         + getPlayers() : List<Player>
         + getCurrentPlayer() : Player
         + getRevealedCards() : List<CourseCard>
+        - completeTurn() : void
+        - startFinalRound() : void
+        - finishGame() : void
         - calculateFinalScores() : void
         - loadGameData(name : String)
         - initDecks() : void
@@ -65,6 +76,7 @@ package "Model" {
         - minInitalCurriculum : int
         - minCurriculumPerDraw : int
         - endGameThreshold : int
+        - maxCourseCardDrawsPerTurn : int
         - revealedCourseCardsCount : int
         - initialCurriculumCardsPerPlayer : int
         - curriculumCardsPerDraw : int

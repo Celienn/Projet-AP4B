@@ -23,6 +23,7 @@ package "View" {
         - onStartGame(playerNames : String[], boardName : String) : void
         - onDrawCourseCard() : void
         - onPickRevealedCourseCard(index : int) : void
+        - onEndTurn() : void
         - onDrawCurriculumCards() : void
         - onChooseCurriculumCards(indices : List<Integer>) : void
         - onHandColorSelected(color : CourseType) : void
@@ -33,6 +34,7 @@ package "View" {
         + startGame(playerNames : String[], boardName : String) : void
         + drawCourseCard() : void
         + pickRevealedCourseCard(index : int) : void
+        + endTurn() : void
         + drawCurriculumCards() : void
         + chooseCurriculumCards(indices : List<Integer>) : void
         + claimCourse(courseUid : int, chosenColor : CourseType) : void
@@ -78,6 +80,7 @@ package "View" {
     class GameControlsPanel <<boundary>> {
         + setDrawCourseCardListener(listener : Runnable) : void
         + setDrawCurriculumCardsListener(listener : Runnable) : void
+        + setEndTurnListener(listener : Runnable) : void
     }
 
     class CardPanel<T extends CardViewData> <<boundary>> {
@@ -118,7 +121,10 @@ package "View" {
         - revealedCourseCards : List<CourseCardViewData>
         - handCourseCards : List<CourseCardViewData>
         - curriculumCards : List<CurriculumCardViewData>
+        - finalRoundStarted : boolean
         - remainingLastTurns : int
+        - canEndTurn : boolean
+        - gameOver : boolean
     }
 
     class BoardViewData <<read-only>> {
