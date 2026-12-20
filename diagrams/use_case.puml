@@ -38,20 +38,15 @@ rectangle "Les Aventuriers du Rail" {
     usecase "Terminer le tour" as FinTour
   }
 
-  package "3. Fin de partie" {
-    usecase "Déclencher le\ndernier tour" as DernierTour
-    usecase "Jouer les\ntours finaux" as ToursFinaux
-    usecase "Terminer la partie" as Terminer
-    usecase "Calculer le score final" as Score
-    usecase "Évaluer les cursus" as EvaluerDestinations
-    usecase "Attribuer le bonus du\nplus long cursus" as Bonus
-    usecase "Déterminer le vainqueur" as Vainqueur
+  package "3. Résultat de la partie" {
+    usecase "Consulter le classement\nfinal" as Classement
   }
 }
 
 Admin --> Preparer
 Joueur --> CursusInitiaux
 Joueur --> Tour
+Joueur --> Classement
 
 Preparer ..> Noms : <<include>>
 Preparer ..> Plateau : <<include>>
@@ -66,12 +61,4 @@ Route ..> Couleur : <<include>>
 Destinations ..> Tour : <<extend>>
 Destinations ..> ChoisirCursus : <<include>>
 FinTour ..> UE : <<extend>>\n[après une seule carte]
-
-DernierTour ..> Route : <<extend>>\n[seuil de pions atteint]
-ToursFinaux ..> Tour : <<extend>>\n[dernier tour déclenché]
-Terminer ..> ToursFinaux : <<extend>>\n[tous les tours finaux terminés]
-Terminer ..> Score : <<include>>
-Score ..> EvaluerDestinations : <<include>>
-Score ..> Bonus : <<include>>
-Score ..> Vainqueur : <<include>>
 @enduml
