@@ -55,7 +55,7 @@ package "Model" {
         - courses : List<CourseCard>
         - curriculums : List<CurriculumCard>
 
-        + Player(id : int, name : String, paws : int)
+        + Player(id : int, name : String, pawns : int)
         + addCourseCard(card : CourseCard) : boolean
         + addCurriculumCard(card : CurriculumCard) : boolean
         + placeCourses(cardCount : int, chosenColor : CourseType) : boolean
