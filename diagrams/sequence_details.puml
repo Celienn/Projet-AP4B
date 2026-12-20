@@ -9,6 +9,7 @@ participant Partie as "Game"
 participant Regles as "Rules"
 participant Plateau as "Gameboard"
 participant JoueurActif as "Player actif"
+participant JoueurBoucle as "Joueur de la boucle finale"
 participant PaquetUE as "Pioche de cartes UE (deckCourse)"
 participant CartesUEVisibles as "Cartes UE visibles (revealedCards)"
 participant PaquetCursus as "deckCurriculum"
@@ -26,6 +27,25 @@ Partie -> Partie : initDecks()
 Partie -> PaquetUE : shuffle()
 Partie -> PaquetCursus : shuffle()
 Partie --> Controleur : initialisation reussie
+loop Pour chaque joueur
+    loop Jusqu'a une selection valide
+        Partie -> PaquetCursus : draw()
+        PaquetCursus --> Partie : 3 CurriculumCard
+        Partie -> JoueurActif : proposer les 3 cursus
+        Joueur -> Vue : choisir les cursus a conserver
+        Vue -> Controleur : chooseCurriculumCards(indices)
+        Controleur -> Partie : chooseCurriculumCards(indices)
+        alt Selection valide
+            loop Pour chaque carte choisie
+                Partie -> JoueurActif : addCurriculumCard(card)
+            end
+            Partie -> PaquetCursus : cartes non choisies remises dans la pioche
+        else Selection invalide
+            Partie --> Controleur : false
+            Controleur -> Vue : showCurriculumChoice(cards)
+        end
+    end
+end
 Controleur -> Controleur : buildViewData()
 Controleur -> Partie : getPlayers()
 Partie --> Controleur : joueurs
@@ -42,7 +62,7 @@ Controleur -> Vue : updateView(GameViewData)
 
 loop Tant que la partie n'est pas terminee
 
-    alt Le joueur pioche des cartes UE
+    alt Piocher des cartes UE
 
         alt Premiere carte piochee dans le deck de cartes UE
             Joueur -> Vue : demander une carte UE du deck
@@ -64,9 +84,37 @@ loop Tant que la partie n'est pas terminee
         Partie -> Partie : courseCardsDrawnThisTurn++
         Partie -> JoueurActif : addCourseCard(card)
 
-        alt Premiere pioche prise dans la rangee visible et de type CREDITS_LIBRES
-            Partie -> Partie : completeTurn()
-        else Le tour peut continuer
+        alt Premiere carte prise dans la rangee visible
+            alt Carte visible de type CREDITS_LIBRES
+                Partie -> Partie : completeTurn()
+            else Carte visible normale
+                alt Le joueur pioche une seconde carte
+                    alt Seconde carte piochee dans le deck de cartes UE
+                        Vue -> Controleur : drawCourseCard()
+                        Controleur -> Partie : drawCourseCard()
+                        Partie -> PaquetUE : draw()
+                        PaquetUE --> Partie : CourseCard (carte UE)
+                    else Seconde carte choisie parmi les cartes visibles
+                        Joueur -> Vue : selectionner une carte UE visible
+                        Vue -> Controleur : pickRevealedCourseCard(index)
+                        Controleur -> Partie : pickRevealedCourseCard(index)
+                        Partie -> CartesUEVisibles : pick(index)
+                        CartesUEVisibles --> Partie : CourseCard (carte UE)
+                        Partie -> PaquetUE : draw()
+                        PaquetUE --> Partie : carte UE de remplacement
+                        Partie -> Partie : remplacer la carte UE visible
+                    end
+                    Partie -> Partie : courseCardsDrawnThisTurn++
+                    Partie -> JoueurActif : addCourseCard(card)
+                    Partie -> Partie : completeTurn()
+                else Le joueur termine apres une carte
+                    Joueur -> Vue : demander la fin du tour
+                    Vue -> Controleur : endTurn()
+                    Controleur -> Partie : endTurn()
+                    Partie -> Partie : completeTurn()
+                end
+            end
+        else Premiere carte piochee dans le deck
             alt Le joueur pioche une seconde carte
                 alt Seconde carte piochee dans le deck de cartes UE
                     Vue -> Controleur : drawCourseCard()
@@ -94,7 +142,7 @@ loop Tant que la partie n'est pas terminee
             end
         end
 
-    else Le joueur pioche des cartes cursus
+    else Piocher des cartes cursus
 
         Joueur -> Vue : demander de nouveaux cursus
         Vue -> Controleur : drawCurriculumCards()
@@ -116,7 +164,7 @@ loop Tant que la partie n'est pas terminee
                 loop Pour chaque carte choisie
                     Partie -> JoueurActif : addCurriculumCard(card)
                 end
-                Partie -> PaquetCursus : cartes non choisies remises dans la pioche
+                Partie -> PaquetCursus : remettre uniquement les cartes non choisies
                 Partie -> Partie : completeTurn()
             else Selection invalide
                 Partie --> Controleur : false
@@ -124,7 +172,7 @@ loop Tant que la partie n'est pas terminee
             end
         end
 
-    else Le joueur reclame une UE
+    else Revendiquer une UE
 
         Joueur -> Vue : choisir une UE et une couleur
         Vue -> Controleur : claimCourse(courseId, chosenColor)
@@ -160,8 +208,15 @@ loop Tant que la partie n'est pas terminee
 
     Controleur -> Partie : isGameOver()
     Partie --> Controleur : gameOver
+    alt Partie terminee
+        note over Partie : finishGame() a deja ete declenche par completeTurn()
+    else Partie non terminee
+        opt Tour final en cours
+            Partie -> Partie : decrementation du nombre de tours restants
+        end
+        Partie -> Partie : passer au joueur suivant
+        Partie -> JoueurActif : joueur actif suivant
 
-    opt Partie non terminee
         Controleur -> Controleur : buildViewData()
         Controleur -> Vue : updateView(GameViewData)
     end
@@ -169,28 +224,26 @@ end
 
 == Fin de partie ==
 
-Partie -> Partie : finishGame()
 Partie -> Partie : calculateFinalScores()
 
 loop Pour chaque joueur
-    Partie -> Plateau : calculateLongestPath(player)
+    Partie -> Plateau : calculateLongestPath(JoueurBoucle)
     Plateau --> Partie : longueur du plus long chemin
-    Partie -> JoueurActif : getCurriculums()
-    JoueurActif --> Partie : cursus du joueur
+    Partie -> JoueurBoucle : getCurriculums()
+    JoueurBoucle --> Partie : cursus du joueur
 
     loop Pour chaque cursus
-        Partie -> Plateau : isCurriculumCompleted(player, curriculum)
+        Partie -> Plateau : isCurriculumCompleted(JoueurBoucle, curriculum)
         Plateau --> Partie : cursus complete ou non
 
         alt Cursus complete
-            Partie -> JoueurActif : addScore(points)
+            Partie -> JoueurBoucle : addScore(points)
         else Cursus incomplet
-            Partie -> JoueurActif : addScore(-points)
+            Partie -> JoueurBoucle : addScore(-points)
         end
     end
 end
 
-Partie -> JoueurActif : addScore(points)
 Partie -> Partie : finalScoresCalculated = true
 
 Controleur -> Partie : getRanking()
