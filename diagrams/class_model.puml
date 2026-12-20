@@ -103,12 +103,9 @@ package "Model" {
         + sort() : boolean
     }
 
-    class Specialization {
+    struct Specialization {
         - name : String
         - id : int
-
-        + getName() : String
-        + getId() : int
     }
 
     struct Course {
@@ -192,8 +189,8 @@ package "Model" {
     Game "1" *-- "1" Deck : deckCourse
     Game "1" *-- "1" Deck : deckCurriculum
     Deck --o "0..*" Card
-    Player "1" *-- "0..*" CourseCard
-    Player "1" *-- "0..*" CurriculumCard
+    Player "1" o-- "0..*" CourseCard
+    Player "1" o-- "0..*" CurriculumCard
     CourseCard --> CourseType
     Course --> CourseType
     Gameboard --> CourseType
