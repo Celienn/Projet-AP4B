@@ -1,33 +1,75 @@
 @startuml Cas d'Utilisation
-left to right direction
+top to bottom direction
 skinparam packageStyle rectangle
+skinparam linetype ortho
+skinparam shadowing false
+skinparam nodesep 35
+skinparam ranksep 45
 
+skinparam usecase {
+  BackgroundColor #F5F8FF
+  BorderColor #496A9D
+}
+skinparam package {
+  BackgroundColor #FAFAFA
+  BorderColor #AAB4C0
+}
+
+actor "Administrateur" as Admin
 actor "Joueur" as Joueur
 
 rectangle "Les Aventuriers du Rail" {
-  usecase "Préparer la partie" as Preparer
-  usecase "Jouer un tour" as Tour
-  usecase "Piocher des UEs" as Wagons
-  usecase "Prendre possession\nd'un cours" as Route
-  usecase "Piocher des cursus" as Destinations
-  usecase "Terminer la partie" as Terminer
-  usecase "Calculer le score final" as Score
-  usecase "Évaluer les cursus" as EvaluerDestinations
-  usecase "Attribuer le bonus\ncours le plus long" as Bonus
-  usecase "Déterminer le vainqueur" as Vainqueur
+  package "1. Préparation" {
+    usecase "Configurer la partie" as Preparer
+    usecase "Saisir les noms\ndes joueurs" as Noms
+    usecase "Choisir le plateau" as Plateau
+    usecase "Choisir les cursus\ninitiaux" as CursusInitiaux
+  }
+
+  package "2. Tour de jeu" {
+    usecase "Jouer un tour" as Tour
+    usecase "Piocher des cartes UE" as UE
+    usecase "Choisir une carte\n(pioche ou rangée)" as PiocheUE
+    usecase "Piocher une\nseconde carte UE" as SecondeUE
+    usecase "Prendre possession\nd'une UE" as Route
+    usecase "Choisir la couleur\ndu cours" as Couleur
+    usecase "Piocher des cursus" as Destinations
+    usecase "Choisir les cursus\nà conserver" as ChoisirCursus
+    usecase "Terminer le tour" as FinTour
+  }
+
+  package "3. Fin de partie" {
+    usecase "Déclencher le\ndernier tour" as DernierTour
+    usecase "Jouer les\ntours finaux" as ToursFinaux
+    usecase "Terminer la partie" as Terminer
+    usecase "Calculer le score final" as Score
+    usecase "Évaluer les cursus" as EvaluerDestinations
+    usecase "Attribuer le bonus du\nplus long chemin" as Bonus
+    usecase "Déterminer le vainqueur" as Vainqueur
+  }
 }
 
-Joueur --> Preparer
+Admin --> Preparer
+Joueur --> CursusInitiaux
 Joueur --> Tour
-Joueur --> Wagons
-Joueur --> Route
-Joueur --> Destinations
-Joueur --> Terminer
 
-Wagons ..> Tour : <<extend>>
+Preparer ..> Noms : <<include>>
+Preparer ..> Plateau : <<include>>
+Preparer ..> CursusInitiaux : <<include>>
+
+UE ..> Tour : <<extend>>
+UE ..> PiocheUE : <<include>>
+SecondeUE ..> UE : <<extend>>\n[si autorisée]
+SecondeUE ..> PiocheUE : <<include>>
 Route ..> Tour : <<extend>>
+Route ..> Couleur : <<include>>
 Destinations ..> Tour : <<extend>>
+Destinations ..> ChoisirCursus : <<include>>
+FinTour ..> UE : <<extend>>\n[après une seule carte]
 
+DernierTour ..> Route : <<extend>>\n[seuil de pions atteint]
+ToursFinaux ..> Tour : <<extend>>\n[dernier tour déclenché]
+Terminer ..> ToursFinaux : <<extend>>\n[tous les tours finaux terminés]
 Terminer ..> Score : <<include>>
 Score ..> EvaluerDestinations : <<include>>
 Score ..> Bonus : <<include>>
