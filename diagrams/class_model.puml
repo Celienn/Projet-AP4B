@@ -11,6 +11,7 @@ package "Model" {
         - deckCourse : Deck<CourseCard>
         - deckCurriculum : Deck<CurriculumCard>
         - players : Player[]
+        - rules : Rules
         - nextPlayerId : int
         - gameboard : Gameboard
         - currentPlayerId : int
@@ -73,7 +74,7 @@ package "Model" {
 
     class Rules {
         - coursesPerPlayer : int
-        - minInitalCurriculum : int
+        - minInitialCurriculum : int
         - minCurriculumPerDraw : int
         - endGameThreshold : int
         - maxCourseCardDrawsPerTurn : int
@@ -104,16 +105,21 @@ package "Model" {
         + sort() : boolean
     }
 
-    struct Specialization {
-        name : String
-        id : int
+    class Specialization {
+        - name : String
+        - id : int
+
+        + getName() : String
+        + getId() : int
     }
 
     struct Course {
         type : CourseType
-        lenght : int
+        length : int
         id : int
         ownerId : int
+        source : Specialization
+        target : Specialization
     }
 
     class Gameboard {
@@ -152,17 +158,17 @@ package "Model" {
     class CourseCard {
         - color : CourseType
 
-        + getType() : CourseType
+        + getColor() : CourseType
     }
 
     class CurriculumCard {
         - id : int
-        - specializationA : int
-        - specializationB : int
+        - specializationA : Specialization
+        - specializationB : Specialization
         - points : int
 
-        + getSpecializationA() : int
-        + getSpecializationB() : int
+        + getSpecializationA() : Specialization
+        + getSpecializationB() : Specialization
         + getId() : int
         + getPoints() : int
     }
@@ -180,22 +186,26 @@ package "Model" {
 
     ''''''''''''''''''''''''''
 
-    Gameboard --|> Multigraph : Specialization, Course
-    Game *-- "1" Rules : intern
+    Gameboard --|> Multigraph : <Specialization, Course>
+    Game "1" *-- "1" Rules : règles
     Game *-- "2..5" Player
     Game *-- "1" Gameboard
     Game ..> Boards : load
-    Game *-- "3" Deck
+    Game "1" *-- "1" Deck : deckCourse
+    Game "1" *-- "1" Deck : deckCurriculum
     Deck --o "0..*" Card
-    Player --o "0..*" CourseCard
-    Player --o "0..*" CurriculumCard
+    Player "1" *-- "0..*" CourseCard
+    Player "1" *-- "0..*" CurriculumCard
     CourseCard --> CourseType
     Course --> CourseType
     Gameboard --> CourseType
-    Course "0..*" --* Gameboard
+    Gameboard "1" *-- "0..*" Course
+    Course "0..*" --> "2" Specialization : relie
     Card <|-- CourseCard
     Card <|-- CurriculumCard
     Gameboard *-- "0..*" Specialization
+    CurriculumCard --> "1" Specialization : specializationA
+    CurriculumCard --> "1" Specialization : specializationB
     Gameboard ..> Player
 
 }
