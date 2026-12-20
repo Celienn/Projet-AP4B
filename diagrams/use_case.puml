@@ -18,7 +18,7 @@ skinparam package {
 actor "Administrateur" as Admin
 actor "Joueur" as Joueur
 
-rectangle "🙂 Diagramme de cas d'utilisation" {
+rectangle "Diagramme de cas d'utilisation" {
   package "1. Préparation" {
     usecase "Configurer la partie" as Preparer
     usecase "Saisir les noms\ndes joueurs" as Noms
