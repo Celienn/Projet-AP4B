@@ -28,10 +28,12 @@ Partie -> PaquetUE : shuffle()
 Partie -> PaquetCursus : shuffle()
 Partie --> Controleur : initialisation reussie
 loop Pour chaque joueur
-    loop Jusqu'a une selection valide
+    loop initialCurriculumCardsPerPlayer fois
         Partie -> PaquetCursus : draw()
-        PaquetCursus --> Partie : 3 CurriculumCard
-        Partie -> JoueurActif : proposer les 3 cursus
+        PaquetCursus --> Partie : CurriculumCard
+    end
+    Partie -> JoueurActif : proposer les cursus pioches
+    loop Jusqu'a une selection valide
         Joueur -> Vue : choisir les cursus a conserver
         Vue -> Controleur : chooseCurriculumCards(indices)
         Controleur -> Partie : chooseCurriculumCards(indices)
@@ -160,7 +162,7 @@ loop Tant que la partie n'est pas terminee
             Vue -> Controleur : chooseCurriculumCards(indices)
             Controleur -> Partie : chooseCurriculumCards(indices)
 
-            alt Selection valide
+            alt Selection valide (au moins minCurriculumPerDraw cartes)
                 loop Pour chaque carte choisie
                     Partie -> JoueurActif : addCurriculumCard(card)
                 end
