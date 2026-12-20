@@ -71,10 +71,8 @@ package "Model" {
     ' note right of Player
     '   pick(id : int) id dans Game->revealedCard
     ' end note
-
     class Rules {
         - coursesPerPlayer : int
-        - minInitialCurriculum : int
         - minCurriculumPerDraw : int
         - endGameThreshold : int
         - maxCourseCardDrawsPerTurn : int
