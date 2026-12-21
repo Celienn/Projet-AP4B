@@ -13,5 +13,3 @@ public class CourseCard extends Card {
     }
 
 }
-
-
