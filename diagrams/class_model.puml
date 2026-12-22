@@ -88,7 +88,7 @@ package "Model" {
         + isDoubleCourseAllowed() : boolean
     }
 
-    abstract Deck<T extends Card> {
+    class Deck<T extends Card> {
         - cards : List<T>
 
         + Deck(generator : Supplier<List<T>>)
