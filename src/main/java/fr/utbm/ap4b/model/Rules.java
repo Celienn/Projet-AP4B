@@ -1,21 +1,20 @@
 package fr.utbm.ap4b.model;
 
-import java.util.ArrayList; // Import the ArrayList class
 import java.util.HashMap;
 import java.util.Map;
-
 
 public class Rules {
 
     private int coursesPerPlayer = 45;
-    private int initialCurriculumCardsPerPlayer = 2;
     private int minCurriculumPerDraw = 1;
+    private int endGameThreshold = 2; // Le tour final peut se déclancher à partir de 0,1,2 pions restant
     private int maxCourseCardDrawsPerTurn = 2;
     private int revealedCourseCardsCount = 5;
+    private int initialCurriculumCardsPerPlayer = 2;
     private int curriculumCardsPerDraw = 3;
-    private int longestCourseBonus = 10;
-    private int endGameThreshold = 2; // Le tour final peut se déclancher à partir de 0,1,2 pions restant
     private boolean allowDoubleCourses;
+    private int longestCourseBonus = 10;
+    private int playerCount;
     Map<Integer, Integer> pointsPerCourseLength = new HashMap<Integer, Integer>() {
         {
             put(1, 1);
@@ -28,12 +27,18 @@ public class Rules {
     };
 
 
-    //     - pointsPerCourseLength : Dictionary<int,int>
+    public Rules(int playerCount, boolean allowDoubleCourses) {
 
-    //     + Rules(playerCount : int)
-    //     + getPointsPerLength(length : int) : int
-    //     + isDoubleCourseAllowed() : boolean
+        this.playerCount = playerCount;
+        this.allowDoubleCourses = allowDoubleCourses;
+    }
 
+    public boolean isDoubleCourseAllowed() {
+        return this.allowDoubleCourses;
+    }
 
+    public int getPointsPerLength(int length) {
+        return this.pointsPerCourseLength.get(length);
+    }
 
 }
