@@ -1,6 +1,54 @@
-<project xmlns="http://maven.apache.org/POM/4.0.0">
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://w3.org"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://apache.org">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>fr.utbm</groupId>
+    <artifactId>todo-nom-du-projet</artifactId>
+    <version>0.1</version>
+
+    <properties>
+        <maven.compiler.source>1.8</maven.compiler.source>
+        <maven.compiler.target>1.8</maven.compiler.target>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.jgrapht</groupId>
+            <artifactId>jgrapht-core</artifactId>
+            <version>1.4.0</version>
+        </dependency>
+
+        <dependency>
+            <groupId>org.jgrapht</groupId>
+            <artifactId>jgrapht-io</artifactId>
+            <version>1.5.3</version>
+        </dependency>
+    </dependencies>
+</project>
+
+
+
+
+
+<!-- <project xmlns="http://maven.apache.org/POM/4.0.0">
   <modelVersion>4.0.0</modelVersion>
   <groupId>fr.utbm</groupId>
   <artifactId>todo-nom-du-projet</artifactId>
   <version>0.1</version>
-</project>
+
+
+  <dependency>
+      <groupId>org.jgrapht</groupId>
+      <artifactId>jgrapht-core</artifactId>
+      <version>1.4.0</version>
+  </dependency>
+</project> -->
+
+
+  <!-- Source: https://mvnrepository.com/artifact/org.jgrapht/jgrapht-core
+  <dependency>
+      <groupId>org.jgrapht</groupId>
+      <artifactId>jgrapht-core</artifactId>
+      <version>1.0.1</version>
+  </dependency> -->
