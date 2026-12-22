@@ -67,43 +67,45 @@ public class WeightMultigraph {
         return this.graph.getEdgeTarget(edge);
     }
    
-    public static void main(String[] args)
-    {
-        System.out.println("Graph :");
-        WeightMultigraph test = new WeightMultigraph();
-        System.out.println(test);
-        System.out.println(test.display());
 
-        System.out.println(test.addVertex("b"));
-        System.out.println(test.addVertex("c"));
-        System.out.println(test.addVertex("d"));
-        System.out.println(test.addVertex("e"));
+    // Pour tester :
+    // public static void main(String[] args)
+    // {
+    //     System.out.println("Graph :");
+    //     WeightMultigraph test = new WeightMultigraph();
+    //     System.out.println(test);
+    //     System.out.println(test.display());
 
-        System.out.println(test.display());
+    //     System.out.println(test.addVertex("b"));
+    //     System.out.println(test.addVertex("c"));
+    //     System.out.println(test.addVertex("d"));
+    //     System.out.println(test.addVertex("e"));
 
-        System.out.println(test.addEdge("b", "c"));
-        System.out.println(test.addEdge("b", "c"));
-        System.out.println(test.addEdge("c", "e"));
-        System.out.println(test.display());
+    //     System.out.println(test.display());
 
-        System.out.println(test.containsVertex("b"));
-        System.out.println(test.containsVertex("a"));
+    //     System.out.println(test.addEdge("b", "c"));
+    //     System.out.println(test.addEdge("b", "c"));
+    //     System.out.println(test.addEdge("c", "e"));
+    //     System.out.println(test.display());
 
-        System.out.println(test.containsEdge("b", "c"));
+    //     System.out.println(test.containsVertex("b"));
+    //     System.out.println(test.containsVertex("a"));
 
-
-        System.out.println(test.vertexSet());
-        System.out.println(test.edgeSet());
-        System.out.println(test.edgesOf("b"));
-        System.out.println(test.edgesOf("c"));
-
-        DefaultWeightedEdge edge = test.addEdge("b", "c");
-
-        System.out.println(test.containsEdge(edge));
-        System.out.println(test.getEdgeSource(edge));
-        System.out.println(test.getEdgeTarget(edge));
+    //     System.out.println(test.containsEdge("b", "c"));
 
 
-        System.exit(0);
-    }
+    //     System.out.println(test.vertexSet());
+    //     System.out.println(test.edgeSet());
+    //     System.out.println(test.edgesOf("b"));
+    //     System.out.println(test.edgesOf("c"));
+
+    //     DefaultWeightedEdge edge = test.addEdge("b", "c");
+
+    //     System.out.println(test.containsEdge(edge));
+    //     System.out.println(test.getEdgeSource(edge));
+    //     System.out.println(test.getEdgeTarget(edge));
+
+
+    //     System.exit(0);
+    // }
 }
