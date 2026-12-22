@@ -12,7 +12,7 @@ public class ReadBoards {
 
 	public String[] getSpecializations() {
 
-		String[] Specializations = new String[38];
+		String[] Specializations = new String[39];
 
 		// try-with-resources: Scanner will be closed automatically
 		try (Scanner myReader = new Scanner(myObj)) {
