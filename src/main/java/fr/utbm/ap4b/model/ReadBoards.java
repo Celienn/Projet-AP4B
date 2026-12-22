@@ -8,9 +8,9 @@ import java.util.Scanner;             // Import the Scanner class to read text f
 
 public class ReadBoards {
 
-	private File myObj = new File("src/main/java/fr/utbm/ap4b/model/boards.txt");
+	static private File myObj = new File("src/main/java/fr/utbm/ap4b/model/boards.txt");
 
-	public String[] getSpecializations() {
+	static public String[] getSpecializations() {
 
 		String[] Specializations = new String[39];
 
