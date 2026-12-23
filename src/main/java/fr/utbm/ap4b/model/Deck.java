@@ -1,6 +1,6 @@
 package fr.utbm.ap4b.model;
 
-import java.util.ArrayList; // Import the ArrayList class
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
 
@@ -18,7 +18,25 @@ public class Deck <T extends Card> {
         this.cards = new ArrayList<>(); // Initialise un paquet vide par défaut
     }
 
+    public T draw() {
+        return this.cards.get(0);
+    }
 
+    public T pick(int index) {
+        return this.cards.get(index);
+    }
+
+    public List<T> getCards() {
+        return this.cards;
+    }
+
+    public boolean isEmpty() {
+        return this.cards.isEmpty();
+    }
+
+    public int size() {
+        return this.cards.size();
+    }
 
 
 
@@ -27,12 +45,6 @@ public class Deck <T extends Card> {
 
 
 //    abstract Deck<T extends Card> {
-
-//         + draw() : T
-//         + pick(index : int) : T
-//         + getCards() : List<T>
-//         + isEmpty() : boolean
-//         + size() : int
 //         + reset() : boolean
 //         + shuffle() : boolean
 //         + sort() : boolean
