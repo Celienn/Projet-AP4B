@@ -1,44 +1,33 @@
 package fr.utbm.ap4b.model;
 
 import java.util.ArrayList; // Import the ArrayList class
+import java.util.List;
 import java.util.function.Supplier;
 
 
 // public abstract class Deck {
 public class Deck <T extends Card> {
 
-    ArrayList<T> arrayOfCards;
+    private List<T> cards;
 
-
-    // Exemple d'utilisation pour Supplier
-    // Deck<Card> standardDeck = new Deck<>(() -> createStandardCards());
-    // Deck<Card> shuffledDeck = new Deck<>(this::createShuffledCards);
-
-
-    public Deck(Supplier<ArrayList<T>> generator) {
-        this.arrayOfCards = generator.get();
+    public Deck(Supplier<List<T>> generator) {
+        this.cards = generator.get(); // Exécute la fonction pour récupérer la liste
     }
-    
+
+    public Deck() {
+        this.cards = new ArrayList<>(); // Initialise un paquet vide par défaut
+    }
 
 
 
-    // void set(T value) {
-    //     this.value = value;
-    // }
 
-    // public T get() {
-    //     return value;
-    // }
 
 }
 
 
 
 //    abstract Deck<T extends Card> {
-//         - cards : List<T>
 
-//         + Deck(generator : Supplier<List<T>>)
-//         + Deck()
 //         + draw() : T
 //         + pick(index : int) : T
 //         + getCards() : List<T>
