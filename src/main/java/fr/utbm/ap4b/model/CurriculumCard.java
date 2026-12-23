@@ -3,7 +3,7 @@ package fr.utbm.ap4b.model;
 
 public class CurriculumCard extends Card {
     private int id;
-    private Specialization SpecializationA; // Objet ? Référence ? id ?
+    private Specialization SpecializationA;
     private Specialization SpecializationB;
     private int points;
 

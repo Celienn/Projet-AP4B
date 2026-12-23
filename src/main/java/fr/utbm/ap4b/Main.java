@@ -7,12 +7,12 @@ public class Main {
     public static void main(String[] args) {
         System.out.println("Hello world !");
 
-        Player player1 = new Player(1, "Bob", 1);
+        // Player player1 = new Player(1, "Bob", 1);
 
-        CourseCard courseCard = new CourseCard("CS");
+        // CourseCard courseCard = new CourseCard("CS");
 
-        System.err.println(player1.addCourseCard(courseCard));
-        System.err.println(player1.getCourses());
+        // System.out.println(player1.addCourseCard(courseCard));
+        // System.out.println(player1.getCourses());
 
     }
 }
