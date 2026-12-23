@@ -23,7 +23,6 @@
             <artifactId>jgrapht-io</artifactId>
             <version>1.5.3</version>
         </dependency>
-<<<<<<< HEAD
 
         <dependency>
             <groupId>com.fasterxml.jackson.core</groupId>
@@ -31,9 +30,6 @@
             <version>2.17.2</version>
         </dependency>
     </dependencies>
-=======
-    </dependencies> 
->>>>>>> bbe491aca8756afc903df056e35c5d6039e673b1
 </project>
 
 

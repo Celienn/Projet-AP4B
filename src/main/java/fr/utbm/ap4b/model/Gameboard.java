@@ -1,32 +1,17 @@
 package fr.utbm.ap4b.model;
 
-import java.util.ArrayList; // Import the ArrayList class
+import java.util.ArrayList;
+import org.jgrapht.graph.Multigraph;
 
 
-public class Gameboard extends WeightMultigraph {
+public class Gameboard extends Multigraph<Specialization, Course> {
 
     private ArrayList<Course> arrayOfAllCourses;
 
     // Penser à mettre des couleurs à toutes les routes !!
 
     public Gameboard() {
-
-        // Met toutes les villes dans le graphe
-
-        String[] arrayOfSpecialization = ReadBoards.getSpecializations();
-
-        for (String Specialization : arrayOfSpecialization) {
-
-            this.addVertex(Specialization);
-            
-        }
-
-        System.out.println(this.vertexSet());
-
-        // Construire le graphe
-
-        // ReadBoards
-
+        super(null, null, false);
     }
 
 
@@ -41,16 +26,6 @@ public class Gameboard extends WeightMultigraph {
     //     return arrayOfAvailableCourses;
 
     // }
-
-
-
-    // Pour tester
-	public static void main(String[] args) {
-		
-        Gameboard test = new Gameboard();
-
-
-	}
 
 }
 
