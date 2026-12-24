@@ -1,8 +1,14 @@
 package fr.utbm.ap4b.model;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.io.File;
+import java.io.IOException;
 
 // public abstract class Deck {
 public class Game {
@@ -26,9 +32,99 @@ public class Game {
     public Game() {
     }
 
+
+    public boolean setup(String[] playerNames, String boardName) {
+        // boardName On en fait quoi ??
+
+        boolean allowDoubleCourses = false;
+        int numberOfPlayer = playerNames.length;
+
+        if (numberOfPlayer > 2) {
+            allowDoubleCourses = true;
+        }
+
+        this.rules = new Rules(numberOfPlayer, allowDoubleCourses);
+
+        this.players = new Player[numberOfPlayer];
+
+        int playerId = 1;
+        int index = 0;
+
+        for (String playerName : playerNames) {
+
+            this.players[index] = new Player(playerId++, playerName, this.rules.getCoursesPerPlayer());
+            
+            index++;
+        }
+
+        return true;
+    }
+
+
+    public boolean isGameOver() {
+        return this.gameOver;
+    }
+
+    public boolean isFinalRoundStarted() {
+        return this.finalRoundStarted;
+    }
+
+    public List<Player> getPlayers() {
+        return Arrays.asList(this.players);
+    }
+
+    public Player getCurrentPlayer() {
+
+        for (Player player :  this.players) {
+
+            if(player.getId() == this.currentPlayerId) {return player;}
+
+        }
+
+        throw new IllegalStateException(
+            "Current player not found"
+        );    
+    }
+
+
+        // - loadGameData(name : String)
+    public void loadGameData(String name) throws IOException {
+
+        // Mettre tous les sommets dans le graph
+        // Mettre toutes les arêtes dans le graph
+
+        ObjectMapper objectMapper = new ObjectMapper();
+        JsonNode jsonNode = objectMapper.readTree(new File("src/main/java/fr/utbm/ap4b/model/boards.json"));
+
+        String vertices = jsonNode.get("vertices").asText();
+
+        System.out.println(vertices);
+
+        // // Specialization[] arrayOfSpecialization = ReadBoards.getSpecializations();
+        // String[] arrayOfStringSpecialization;
+        // Specialization[] arrayOfSpecialization;
+        
+        // this.gameboard = new Gameboard();
+
+        // for (Specialization Specialization : arrayOfSpecialization) {
+
+        //     this.gameboard.addVertex(Specialization);
+            
+        // }
+       
+    }
+
+
+
+    // public void initDecks() {
+
+       
+    // }
+
+        // - initDecks() : void
+
+
   
-        //         + Game()
-        // + setup(playerNames : String[], boardName : String) : boolean
         // + drawCourseCard() : boolean
         // + pickRevealedCourseCard(index : int) : boolean
         // + endTurn() : boolean
@@ -36,22 +132,50 @@ public class Game {
         // + chooseCurriculumCards(indices : List<Integer>) : boolean
         // + claimCourse(courseId : int, chosenColor : CourseType) : boolean
         // + canEndTurn() : boolean
-        // + isFinalRoundStarted() : boolean
         // + getRemainingLastTurns() : int
-        // + isGameOver() : boolean
         // + getRanking() : List<Player>
         // + getGameboard() : Gameboard
-        // + getPlayers() : List<Player>
-        // + getCurrentPlayer() : Player
         // + getRevealedCards() : List<CourseCard>
         // - completeTurn() : void
         // - startFinalRound() : void
         // - finishGame() : void
         // - calculateFinalScores() : void
         // - loadGameData(name : String)
-        // - initDecks() : void
 
 
+  
+    public static void main(String[] args)  throws IOException {
+
+        Game game = new Game();
+
+        String[] playerName = {"Enzo", "Célien", "Yann", "Lilko"};
+
+        game.setup(playerName, "Monkey");
+        // System.out.println(game.getPlayers());
+        // System.out.println(game.isFinalRoundStarted());
+
+        game.loadGameData("Monkey");
+
+        // CourseCard QC = new CourseCard("QC"); 
+        // CourseCard OM = new CourseCard("OM"); 
+        // CourseCard TM = new CourseCard("TM"); 
+
+        // // Utilisation si vous avez déjà une liste existante
+        // List<CourseCard> existingList = new ArrayList<>();
+        // existingList.add(QC);
+        // existingList.add(OM);
+        // existingList.add(TM);
+        // existingList.add(QC);
+        // existingList.add(OM);
+        // existingList.add(TM);
+   
+        // // On passe une fonction qui retourne cette liste : () -> existingList
+        // Deck<CourseCard> deckFromExisting = new Deck<>(() -> existingList);
+
+  
+        // System.out.println(deckFromExisting.size());
+
+	}
 
 }
 
