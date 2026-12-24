@@ -2,6 +2,7 @@ package fr.utbm.ap4b.model;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.function.Supplier;
 
@@ -20,11 +21,37 @@ public class Deck <T extends Card> {
     }
 
     public T draw() {
-        return this.cards.get(0);
+
+        if (this.cards.isEmpty()) {
+            throw new IllegalArgumentException(
+                "The deck is empty"
+            );        
+        }
+
+        T cardReturn = this.cards.get(0);
+        this.cards.remove(0);
+
+        return cardReturn;
     }
 
     public T pick(int index) {
-        return this.cards.get(index);
+
+        if (!(index >=0 && index <= this.cards.size())) {
+            throw new IllegalArgumentException(
+                "Index not valid"
+            );        
+        }
+
+        if (this.cards.isEmpty()) {
+            throw new IllegalArgumentException(
+                "The deck is empty"
+            );        
+        }
+
+        T cardReturn = this.cards.get(index);
+        this.cards.remove(index);
+
+        return cardReturn;
     }
 
     public List<T> getCards() {
@@ -46,7 +73,6 @@ public class Deck <T extends Card> {
         if (this.cards.isEmpty()) {return true;}
 
         return false;
-
     }
 
 
@@ -54,28 +80,40 @@ public class Deck <T extends Card> {
     public boolean shuffle() {
 
         List<T> copy = new ArrayList<>(this.cards);
-        System.out.println(this.cards);
-
-        System.out.println(this.cards == copy);
-
 
         Collections.shuffle(this.cards);
 
-        System.out.println(this.cards);
-        System.out.println(copy);
+        if (this.cards.equals(copy)) {return false;}
 
-        if (this.cards != copy) {return true;}
-
-        return false;
-
+        return true;
     }
 
- 
+
+    public boolean sort() {
+
+        if (this.cards.isEmpty()) {
+            return true;
+        }
+
+        if(this.cards.get(0) instanceof CourseCard) {
+
+            Collections.sort(this.cards, (a, b) -> ((CourseCard) a).getColor().compareTo(((CourseCard) b).getColor()));
+
+            return true;
+
+        } else if(this.cards.get(0) instanceof CurriculumCard) {
+
+            // Comparer par point ?
+            // Collections.sort(this.cards, (a, b) -> ((CurriculumCard) a).getPoints().compareTo(((CurriculumCard) b).getPoints()));
+
+            return true;
+
+        }
+        
+        return false;
+    }
+        
+
 
 }
 
-
-
-//    abstract Deck<T extends Card> {
-//         + shuffle() : boolean
-//         + sort() : boolean
