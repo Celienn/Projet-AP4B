@@ -52,11 +52,11 @@ package "Model" {
         - score : int
         - pawns : int
         - name : String
-        - courses : List<CourseCard>
+        - courses : EnumMap<CourseType, Integer>
         - curriculums : List<CurriculumCard>
 
         + Player(id : int, name : String, pawns : int)
-        + addCourseCard(card : CourseCard) : boolean
+        + addCourseCard(card : CourseCard) : void
         + addCurriculumCard(card : CurriculumCard) : boolean
         + placeCourses(cardCount : int, chosenColor : CourseType) : boolean
         + addScore(points : int) : void
@@ -64,13 +64,10 @@ package "Model" {
         + getPawns() : int
         + getName() : String
         + getId() : int
-        + getCourses() : List<CourseCard>
+        + getCourses() : Map<CourseType, Integer>
         + getCurriculums() : List<CurriculumCard>
     }
 
-    ' note right of Player
-    '   pick(id : int) id dans Game->revealedCard
-    ' end note
     class Rules {
         - coursesPerPlayer : int
         - minCurriculumPerDraw : int
@@ -189,7 +186,8 @@ package "Model" {
     Game "1" *-- "1" Deck : deckCourse
     Game "1" *-- "1" Deck : deckCurriculum
     Deck --o "0..*" Card
-    Player "1" o-- "0..*" CourseCard
+    Player ..> CourseCard : addCourseCard
+    Player --> CourseType
     Player "1" o-- "0..*" CurriculumCard
     CourseCard --> CourseType
     Course --> CourseType

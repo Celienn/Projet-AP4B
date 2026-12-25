@@ -53,10 +53,17 @@ Controleur -> Partie : getPlayers()
 Partie --> Controleur : joueurs
 Controleur -> Partie : getCurrentPlayer()
 Partie --> Controleur : joueur actif
+Controleur -> JoueurActif : getCourses()
+JoueurActif --> Controleur : quantites par couleur
+Controleur -> Controleur : creer une CourseCardViewData par carte
+Controleur -> JoueurActif : getCurriculums()
+JoueurActif --> Controleur : cartes cursus du joueur
+Controleur -> Controleur : creer une CurriculumCardViewData par carte
 Controleur -> Partie : getGameboard()
 Partie --> Controleur : plateau
 Controleur -> Partie : getRevealedCards()
 Partie --> Controleur : cartes visibles
+Controleur -> Controleur : creer une CourseCardViewData par carte visible
 Controleur -> Vue : updateView(GameViewData)
 
 
@@ -220,6 +227,15 @@ loop Tant que la partie n'est pas terminee
         Partie -> JoueurActif : joueur actif suivant
 
         Controleur -> Controleur : buildViewData()
+        Controleur -> JoueurActif : getCourses()
+        JoueurActif --> Controleur : quantites par couleur
+        Controleur -> Controleur : creer une CourseCardViewData par carte
+        Controleur -> JoueurActif : getCurriculums()
+        JoueurActif --> Controleur : cartes cursus du joueur
+        Controleur -> Controleur : creer une CurriculumCardViewData par carte
+        Controleur -> Partie : getRevealedCards()
+        Partie --> Controleur : cartes visibles
+        Controleur -> Controleur : creer une CourseCardViewData par carte visible
         Controleur -> Vue : updateView(GameViewData)
     end
 end

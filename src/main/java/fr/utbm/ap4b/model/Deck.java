@@ -20,11 +20,8 @@ public class Deck <T extends Card> {
 
     public T draw() {
 
-        if (this.cards.isEmpty()) {
-            throw new IllegalArgumentException(
-                "The deck is empty"
-            );        
-        }
+        if (this.cards.isEmpty())
+            throw new IllegalArgumentException("The deck is empty");        
 
         return this.cards.remove(0);
     }
@@ -32,17 +29,11 @@ public class Deck <T extends Card> {
     public T pick(int index) {
 
         //* Useless btw
-        if (this.cards.isEmpty()) {
-            throw new IllegalArgumentException(
-                "The deck is empty"
-            );        
-        }
+        if (this.cards.isEmpty()) 
+            throw new IllegalArgumentException("The deck is empty");        
 
-        if (index < 0 || index >= this.cards.size()) {
-            throw new IllegalArgumentException(
-                "Index not valid"
-            );        
-        }
+        if (index < 0 || index >= this.cards.size()) 
+            throw new IllegalArgumentException("Index not valid");        
 
         T cardReturn = this.cards.get(index);
         this.cards.remove(index);
