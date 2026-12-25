@@ -12,60 +12,9 @@ import org.jgrapht.alg.connectivity.ConnectivityInspector;
 
 public class Gameboard extends Multigraph<Specialization, Course> {
 
-
-
-
     public Gameboard() {
         super(null, null, false);
-
-
-        Specialization a = new Specialization("a");
-        Specialization b = new Specialization("b");
-        Specialization c = new Specialization("c");
-        Specialization d = new Specialization("d");
-        Specialization e = new Specialization("e");
-        Specialization f = new Specialization("f");
-        Specialization z = new Specialization("z");
-        Specialization x = new Specialization("x");
-
-        CourseType OM = CourseType.valueOf("OM");
-        CourseType QC = CourseType.valueOf("QC");
-
-        Course course1 = new Course(OM, 5, 1, a, b);
-        Course course2 = new Course(QC, 5, 1, b, c);
-        Course course3 = new Course(OM, 5, 0, a, c);
-        Course course4 = new Course(QC, 5, 0, c, d);
-        Course course5 = new Course(OM, 5, 2, d, e);
-        Course course6 = new Course(QC, 5, 1, c, d);
-        Course course7 = new Course(OM, 5, 0, a, d);
-        Course course8 = new Course(OM, 5, 1, x, z);
-
-
-        this.addVertex(a);
-        this.addVertex(b);
-        this.addVertex(c);
-        this.addVertex(d);
-        this.addVertex(e);
-        this.addVertex(f);
-        this.addVertex(x);
-        this.addVertex(z);
-        this.addEdge(course1.source(), course1.target(), course1);
-        this.addEdge(b, c, course2);
-        this.addEdge(a, c, course3);
-        this.addEdge(c, d, course4);
-        this.addEdge(d, e, course5);
-        this.addEdge(c, d, course6);
-        this.addEdge(a, d, course7);
-        this.addEdge(x, z, course8);
-
-        // System.out.println(this.vertexSet());
-        // System.out.println(this.edgeSet());
-        // System.out.println(this.incomingEdgesOf(b));
-
-
     }
-
-
 
     public ArrayList<Course> getCoursesById(int value) {
 
@@ -85,8 +34,6 @@ public class Gameboard extends Multigraph<Specialization, Course> {
 
         return arrayOfAvailableCourses;
     }
-
-
 
     public ArrayList<Course> getAvailableCourses(boolean doubleCoursesAllowed) {
 
@@ -108,7 +55,6 @@ public class Gameboard extends Multigraph<Specialization, Course> {
         return arrayOfAvailableCourses;
     }
 
-
     public boolean claimCourse(Course course, int playerId, CourseType chosenColor) {
 
         System.err.println(course.ownerId());
@@ -128,7 +74,6 @@ public class Gameboard extends Multigraph<Specialization, Course> {
         return true;
     }
 
-
     public boolean isCurriculumCompleted(Player player, CurriculumCard curriculum) {
 
         // MaskSubgraph takes predicates for elements to EXCLUDE (mask out)
@@ -144,11 +89,6 @@ public class Gameboard extends Multigraph<Specialization, Course> {
 
         return connected;
     }
-
-
-
-
-    //     + calculateLongestPath(player : Player) : int
 
     public int calculateLongestPath(Player player) {
 
@@ -269,8 +209,6 @@ public class Gameboard extends Multigraph<Specialization, Course> {
         return arrayOfLongestPath.size();
     }
 
-
-
     public static void main(String[] args) {
 		
         Gameboard test = new Gameboard();
@@ -308,8 +246,6 @@ public class Gameboard extends Multigraph<Specialization, Course> {
             
         // }
 
-
- 
         // for (Course course : courses2) {
 
         //     System.out.println(course);

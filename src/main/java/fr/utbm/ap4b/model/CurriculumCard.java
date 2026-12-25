@@ -23,15 +23,11 @@ public class CurriculumCard extends Card {
         return this.points;
     }
 
-    private int returnCalculPoints() {
-        // Faire une fonction qui renvoie le nombre de points en fonction de la distance entre 2 Specializations
-        return 0;
-    }
-
-    public CurriculumCard(Specialization SpecializationA, Specialization SpecializationB) {
+    public CurriculumCard(int id, Specialization SpecializationA, Specialization SpecializationB, int points) {
+        this.id = id;
         this.SpecializationA = SpecializationA;
         this.SpecializationB = SpecializationB;
-        this.points = returnCalculPoints();
+        this.points = points;
     }
 
 }
