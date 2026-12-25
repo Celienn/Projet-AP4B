@@ -35,10 +35,7 @@ public class Deck <T extends Card> {
         if (index < 0 || index >= this.cards.size()) 
             throw new IllegalArgumentException("Index not valid");        
 
-        T cardReturn = this.cards.get(index);
-        this.cards.remove(index);
-
-        return cardReturn;
+        return this.cards.remove(index);
     }
 
     public List<T> getCards() {

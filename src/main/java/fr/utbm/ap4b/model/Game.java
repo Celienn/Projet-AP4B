@@ -1,11 +1,9 @@
 package fr.utbm.ap4b.model;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -76,29 +74,28 @@ public class Game {
     }
 
 
-    public boolean setup(String[] playerNames, String boardName) {
-        // boardName On en fait quoi ??
-
+    public boolean setup(String[] playerNames, String boardName) throws IOException {
         boolean allowDoubleCourses = false;
         int numberOfPlayer = playerNames.length;
 
-        if (numberOfPlayer > 2) {
+        if (numberOfPlayer < 2) 
+            return false;
+
+        if (numberOfPlayer > 2) 
             allowDoubleCourses = true;
-        }
 
         this.rules = new Rules(numberOfPlayer, allowDoubleCourses);
-
         this.players = new Player[numberOfPlayer];
 
         int playerId = 1;
         int index = 0;
 
-        for (String playerName : playerNames) {
+        for (String playerName : playerNames) 
+            this.players[index++] = new Player(playerId++, playerName, this.rules.getCoursesPerPlayer());   
 
-            this.players[index] = new Player(playerId++, playerName, this.rules.getCoursesPerPlayer());
-            
-            index++;
-        }
+        this.currentPlayerId = this.players[0].getId();
+
+        loadGameData(boardName);
 
         return true;
     }
@@ -117,21 +114,21 @@ public class Game {
     }
 
     public Player getCurrentPlayer() {
-
-        for (Player player :  this.players) {
-
-            if(player.getId() == this.currentPlayerId) {return player;}
-
+        if (this.players == null || this.players.length == 0) {
+            throw new IllegalStateException("Current player not found");
         }
 
-        throw new IllegalStateException(
-            "Current player not found"
-        );    
+        for (Player player : this.players) {
+            if (player.getId() == this.currentPlayerId) {
+                return player;
+            }
+        }
+
+        throw new IllegalStateException("Current player not found");
     }
 
 
-        // - loadGameData(name : String)
-    public void loadGameData(String name) throws IOException {
+    private void loadGameData(String name) throws IOException {
 
         this.gameboard = new Gameboard();
 
@@ -139,7 +136,6 @@ public class Game {
         // Mettre toutes les arêtes dans le graph
 
         // Mettre auusi toutes les arêtes dans l'objet Course 
-
 
         ObjectMapper objectMapper = new ObjectMapper();
         JsonNode jsonNode = objectMapper.readTree(new File("src/main/java/fr/utbm/ap4b/model/boards.json"));
@@ -173,35 +169,123 @@ public class Game {
        
     }
 
+    public boolean drawCourseCard() {
+        if (this.deckCourse.isEmpty())
+            return false;
 
+        Player player = getCurrentPlayer();
+        CourseCard card = this.deckCourse.draw();
+        player.addCourseCard(card);
 
-    // public void initDecks() {
+        return true;
+    }
 
-       
-    // }
+    public boolean pickRevealedCourseCard(int index) {
+        if (this.revealedCards == null
+                || this.revealedCards.isEmpty()
+                || index < 0
+                || index >= this.revealedCards.size()
+                || this.players == null
+                || this.rules == null
+                || this.courseCardsDrawnThisTurn >= this.rules.maxCourseCardDrawsPerTurn
+                || this.gameOver) {
+            return false;
+        }
 
-        // - initDecks() : void
+        CourseCard card = this.revealedCards.pick(index);
 
+        int drawsUsed = card.getColor() == CourseType.CREDITS_LIBRES ? 2 : 1;
+        int remainingDraws = this.rules.maxCourseCardDrawsPerTurn - this.courseCardsDrawnThisTurn;
 
-  
-        // + drawCourseCard() : boolean
-        // + pickRevealedCourseCard(index : int) : boolean
-        // + endTurn() : boolean
-        // + drawCurriculumCards() : List<CurriculumCard>
-        // + chooseCurriculumCards(indices : List<Integer>) : boolean
-        // + claimCourse(courseId : int, chosenColor : CourseType) : boolean
-        // + canEndTurn() : boolean
-        // + getRemainingLastTurns() : int
-        // + getRanking() : List<Player>
-        // + getGameboard() : Gameboard
-        // + getRevealedCards() : List<CourseCard>
-        // - completeTurn() : void
-        // - startFinalRound() : void
-        // - finishGame() : void
-        // - calculateFinalScores() : void
-        // - loadGameData(name : String)
+        if (remainingDraws < drawsUsed) {
+            this.revealedCards.getCards().add(index, card);
+            return false;
+        }
 
+        this.courseCardsDrawnThisTurn += drawsUsed;
+        this.getCurrentPlayer().addCourseCard(card);
 
+        if (this.deckCourse != null && !this.deckCourse.isEmpty()) 
+            this.revealedCards.getCards().add(index, this.deckCourse.draw());
+
+        this.courseCardsDrawnThisTurn++;
+        return true;
+    }
+
+    public boolean endTurn() {
+        if (isGameOver() || this.players == null || this.players.length == 0) 
+            return false;
+
+        int currentIndex = -1;
+        for (int i = 0; i < this.players.length; i++) {
+            if (this.players[i].getId() == this.currentPlayerId) {
+                currentIndex = i;
+                break;
+            }
+        }
+
+        if (currentIndex == -1) 
+            return false;
+
+        int nextIndex = (currentIndex + 1) % this.players.length;
+        this.currentPlayerId = this.players[nextIndex].getId();
+        this.nextPlayerId = this.currentPlayerId;
+        this.courseCardsDrawnThisTurn = 0;
+
+        return true;
+    }
+
+    public List<CurriculumCard> drawCurriculumCards() {
+        throw new UnsupportedOperationException("Not implemented");
+    }
+
+    public boolean chooseCurriculumCards(List<Integer> indices) {
+        throw new UnsupportedOperationException("Not implemented");
+    }
+
+    public boolean claimCourse(int courseId, CourseType chosenColor) {
+        throw new UnsupportedOperationException("Not implemented");
+    }
+
+    public boolean canEndTurn() {
+        throw new UnsupportedOperationException("Not implemented");
+    }
+
+    public int getRemainingLastTurns() {
+        throw new UnsupportedOperationException("Not implemented");
+    }
+
+    public List<Player> getRanking() {
+        throw new UnsupportedOperationException("Not implemented");
+    }
+
+    public Gameboard getGameboard() {
+        throw new UnsupportedOperationException("Not implemented");
+    }
+
+    public List<CourseCard> getRevealedCards() {
+        throw new UnsupportedOperationException("Not implemented");
+    }
+
+    private void completeTurn() {
+        throw new UnsupportedOperationException("Not implemented");
+    }
+
+    private void startFinalRound() {
+        throw new UnsupportedOperationException("Not implemented");
+    }
+
+    private void finishGame() {
+        throw new UnsupportedOperationException("Not implemented");
+    }
+
+    private void calculateFinalScores() {
+        throw new UnsupportedOperationException("Not implemented");
+    }
+
+    private void initDecks() {
+        throw new UnsupportedOperationException("Not implemented");
+    }
   
     public static void main(String[] args)  throws IOException {
 
