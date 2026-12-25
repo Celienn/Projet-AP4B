@@ -47,7 +47,7 @@ public class Gameboard extends Multigraph<Specialization, Course> {
         this.addVertex(f);
         this.addVertex(x);
         this.addVertex(z);
-        this.addEdge(a, b, course1);
+        this.addEdge(course1.source(), course1.target(), course1);
         this.addEdge(b, c, course2);
         this.addEdge(a, c, course3);
         this.addEdge(c, d, course4);
@@ -64,7 +64,6 @@ public class Gameboard extends Multigraph<Specialization, Course> {
     }
 
 
-    // Fonction pas finit et pas correcte :)
 
     public ArrayList<Course> getCoursesById(int value) {
 
@@ -107,6 +106,36 @@ public class Gameboard extends Multigraph<Specialization, Course> {
         return arrayOfAvailableCourses;
     }
 
+
+    //     + claimCourse(course : Course, playerId : int, chosenColor : CourseType) : boolean
+
+    public boolean claimCourse(Course course, int playerId, CourseType chosenColor) {
+
+        // Pour check si y'a des route double 
+        Set<Course> getCourseToClaim = this.getAllEdges(course.source(), course.target());
+
+
+        course.id
+
+        if ()
+
+
+        // Utiliser 0 comme valeur null
+
+        arrayOfAvailableCourses = this.getCoursesById(0);
+
+        // Techniquement si les routes doubles sont activées, alors pas besoin.
+        // Et si elle sont désactivées, alors le graph n'en contient pas. 
+        // Donc pas besoin de la variable ?
+        
+        // if (!doubleCoursesAllowed) {
+
+        // }
+
+        return true;
+    }
+
+    // Fonction pas finit et pas correcte :)
 
     public int calculateLongestPath(Player player) {
 
@@ -255,4 +284,3 @@ public class Gameboard extends Multigraph<Specialization, Course> {
 
     //     + calculateLongestPath(player : Player) : int
     //     + isCurriculumCompleted(player : Player, curriculum : CurriculumCard) : boolean
-    //     + claimCourse(course : Course, playerId : int, chosenColor : CourseType) : boolean

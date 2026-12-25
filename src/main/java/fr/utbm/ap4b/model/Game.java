@@ -90,21 +90,37 @@ public class Game {
         // - loadGameData(name : String)
     public void loadGameData(String name) throws IOException {
 
+        this.gameboard = new Gameboard();
+
         // Mettre tous les sommets dans le graph
         // Mettre toutes les arêtes dans le graph
+
+        // Mettre auusi toutes les arêtes dans l'objet Course 
+
 
         ObjectMapper objectMapper = new ObjectMapper();
         JsonNode jsonNode = objectMapper.readTree(new File("src/main/java/fr/utbm/ap4b/model/boards.json"));
 
-        String vertices = jsonNode.get("vertices").asText();
+        JsonNode verticesNode = jsonNode.get("vertices");
 
-        System.out.println(vertices);
+        if (verticesNode != null && verticesNode.isArray()) {
+            for (JsonNode vertexJSON : verticesNode) {
+                
+                String vertexString = vertexJSON.asText(); // Ici, asText() fonctionne car c'est une String !
+
+                System.out.println(vertexString);
+
+                this.gameboard.addVertex(new Specialization(vertexString));
+
+            }
+        }
+
+        System.out.println(this.gameboard.vertexSet());
 
         // // Specialization[] arrayOfSpecialization = ReadBoards.getSpecializations();
         // String[] arrayOfStringSpecialization;
         // Specialization[] arrayOfSpecialization;
         
-        // this.gameboard = new Gameboard();
 
         // for (Specialization Specialization : arrayOfSpecialization) {
 

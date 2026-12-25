@@ -11,7 +11,7 @@ public class Player {
     private int score;
     private int pawns;
     private String name;
-    private EnumMap<CourseType, Integer> courses = new EnumMap<CourseType, Integer>(CourseType.class);;
+    private EnumMap<CourseType, Integer> courses = new EnumMap<CourseType, Integer>(CourseType.class);
     private ArrayList<CurriculumCard> curriculums = new ArrayList<CurriculumCard>();
 
     public Player(int id, String name, int pawns) {

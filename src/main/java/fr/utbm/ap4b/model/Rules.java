@@ -41,4 +41,8 @@ public class Rules {
         return this.pointsPerCourseLength.get(length);
     }
 
+    public int getCoursesPerPlayer() {
+        return this.coursesPerPlayer;
+    }
+
 }
