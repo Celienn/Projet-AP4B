@@ -2,12 +2,10 @@ package fr.utbm.ap4b.model;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Comparator;
 import java.util.List;
 import java.util.function.Supplier;
 
 
-// public abstract class Deck {
 public class Deck <T extends Card> {
 
     private List<T> cards;
@@ -28,23 +26,21 @@ public class Deck <T extends Card> {
             );        
         }
 
-        T cardReturn = this.cards.get(0);
-        this.cards.remove(0);
-
-        return cardReturn;
+        return this.cards.remove(0);
     }
 
     public T pick(int index) {
 
-        if (!(index >=0 && index <= this.cards.size())) {
-            throw new IllegalArgumentException(
-                "Index not valid"
-            );        
-        }
-
+        //* Useless btw
         if (this.cards.isEmpty()) {
             throw new IllegalArgumentException(
                 "The deck is empty"
+            );        
+        }
+
+        if (index < 0 || index >= this.cards.size()) {
+            throw new IllegalArgumentException(
+                "Index not valid"
             );        
         }
 
@@ -67,47 +63,39 @@ public class Deck <T extends Card> {
     }
 
     public boolean reset() {
-
         this.cards.clear();
 
-        if (this.cards.isEmpty()) {return true;}
-
+        if (this.cards.isEmpty()) 
+            return true;
         return false;
     }
 
-
-
     public boolean shuffle() {
-
         List<T> copy = new ArrayList<>(this.cards);
-
         Collections.shuffle(this.cards);
 
-        if (this.cards.equals(copy)) {return false;}
-
+        if (this.cards.equals(copy)) 
+            return false;
         return true;
     }
 
 
     public boolean sort() {
 
-        if (this.cards.isEmpty()) {
+        if (this.cards.isEmpty()) 
             return true;
-        }
+        cards.sort(null);
 
         if(this.cards.get(0) instanceof CourseCard) {
-
-            Collections.sort(this.cards, (a, b) -> ((CourseCard) a).getColor().compareTo(((CourseCard) b).getColor()));
-
+            cards.sort((a, b) -> ((CourseCard) a).getColor().compareTo(((CourseCard) b).getColor()));
             return true;
-
+            
         } else if(this.cards.get(0) instanceof CurriculumCard) {
-
-            // Comparer par point ?
-            // Collections.sort(this.cards, (a, b) -> ((CurriculumCard) a).getPoints().compareTo(((CurriculumCard) b).getPoints()));
-
+            cards.sort((a, b) -> Integer.compare(
+                ((CurriculumCard) a).getPoints(),
+                ((CurriculumCard) b).getPoints()
+            ));
             return true;
-
         }
         
         return false;
