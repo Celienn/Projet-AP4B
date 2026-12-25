@@ -115,14 +115,12 @@ public class Gameboard extends Multigraph<Specialization, Course> {
         Set<Course> getCourseToClaim = this.getAllEdges(course.source(), course.target());
 
 
-        course.id
-
-        if ()
+        // course.id;
 
 
         // Utiliser 0 comme valeur null
 
-        arrayOfAvailableCourses = this.getCoursesById(0);
+        // arrayOfAvailableCourses = this.getCoursesById(0);
 
         // Techniquement si les routes doubles sont activées, alors pas besoin.
         // Et si elle sont désactivées, alors le graph n'en contient pas. 
