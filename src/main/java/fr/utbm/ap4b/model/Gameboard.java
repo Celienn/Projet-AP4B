@@ -6,7 +6,9 @@ import java.util.Set;
 import java.util.ListIterator;
 
 import org.jgrapht.graph.Multigraph;
-
+import org.jgrapht.graph.MaskSubgraph;
+import org.jgrapht.Graph;
+import org.jgrapht.alg.connectivity.ConnectivityInspector;
 
 public class Gameboard extends Multigraph<Specialization, Course> {
 
@@ -107,45 +109,48 @@ public class Gameboard extends Multigraph<Specialization, Course> {
     }
 
 
-    //     + claimCourse(course : Course, playerId : int, chosenColor : CourseType) : boolean
-
     public boolean claimCourse(Course course, int playerId, CourseType chosenColor) {
 
-        // Pour check si y'a des route double 
-        Set<Course> getCourseToClaim = this.getAllEdges(course.source(), course.target());
+        System.err.println(course.ownerId());
+
+        if (course.ownerId() != 0) {return false;}
+        System.err.println("Oui");
 
 
-        // course.id;
+        // Enlève l'arêtre
+        this.removeEdge(course);
 
+        Course newCourse = new Course(chosenColor, course.length(), playerId, course.source(), course.target());
 
-        // Utiliser 0 comme valeur null
-
-        // arrayOfAvailableCourses = this.getCoursesById(0);
-
-        // Techniquement si les routes doubles sont activées, alors pas besoin.
-        // Et si elle sont désactivées, alors le graph n'en contient pas. 
-        // Donc pas besoin de la variable ?
-        
-        // if (!doubleCoursesAllowed) {
-
-        // }
+        // Remet l'arêtre une fois mise à jour
+        this.addEdge(newCourse.source(), newCourse.target(), newCourse);
 
         return true;
     }
 
-    // Fonction pas finit et pas correcte :)
+
+    public boolean isCurriculumCompleted(Player player, CurriculumCard curriculum) {
+
+        // MaskSubgraph takes predicates for elements to EXCLUDE (mask out)
+        Graph<Specialization, Course> ownerSubgraph = new MaskSubgraph<>(
+            this,
+            vertex -> false, // Do not mask any vertices
+            edge -> !(player.getId() == edge.ownerId()) // Mask edges with a different ownerId
+        );
+
+        // Check reachability on the subgraph
+        ConnectivityInspector<Specialization, Course> inspector = new ConnectivityInspector<>(ownerSubgraph);
+        boolean connected = inspector.pathExists(curriculum.SpecializationA(), curriculum.SpecializationB());
+
+        return connected;
+    }
+
+
+
+
+    //     + calculateLongestPath(player : Player) : int
 
     public int calculateLongestPath(Player player) {
-
-
-        // Pour chaque route dans le tableau des routes d'un joueur 
-            // Tant que tableau du chemin parcouru augmente faire :
-                // Prend un tableau de toutes les routes d'un joueur sans la route parcouru. 
-                // Pour chaque route, ajoute les 2 sommets dans le tableau des sommets
-                // Regarde les routes adjacentes pour chaque sommet 
-                    // Ajoute chaque route trouvée ayant le même id dans le tableau du chemin parcouru
-                    // enlève les route trouvée du tableau des routes d'un joueur
-
 
         ArrayList<Course> arrayOfPlayerCourses = new ArrayList<Course>();
 
@@ -269,16 +274,61 @@ public class Gameboard extends Multigraph<Specialization, Course> {
     public static void main(String[] args) {
 		
         Gameboard test = new Gameboard();
-        Player player = new Player(1, "Enzo", 0);
-        
-        // System.out.println("");
+        Player player = new Player(2, "Enzo", 0);
 
+        // ArrayList<Course> courses = test.getAvailableCourses(true);
+
+        // Specialization a = new Specialization("a");
+        // Specialization b = new Specialization("b");
+        // CourseType OM = CourseType.valueOf("OM");
+        // Course courseTest = new Course(OM, 5, 0, a, b);
+
+        // Set<Course> courses2 = test.edgeSet();
+
+
+        // Course courseTest = new Course(OM, 5, 0, a, b);
+
+        // Set<Specialization> setSpecialization = test.vertexSet();
+
+        // Specialization a = new Specialization("a");
+        // Specialization b = new Specialization("b");
+
+        //   for (Specialization specialization : setSpecialization) {
+
+        //     if (specialization.id() == 4) {
+        //         a = specialization;
+        //         System.out.println(specialization);
+
+        //     }
+
+        //     if (specialization.id() == 5) {
+        //         b = specialization;
+        //         System.out.println(specialization);
+        //     }
+            
+        // }
+
+
+ 
+        // for (Course course : courses2) {
+
+        //     System.out.println(course);
+        //     if (course.id() == 1) {
+        //         courseTest = course;
+
+        //         System.out.println(courseTest);
+
+        //     }
+            
+        // }
+
+        // CurriculumCard curriculumCard = new CurriculumCard(a, b);
         // System.out.println(test.getAvailableCourses(false));
-        System.out.println(test.calculateLongestPath(player));
+        // System.out.println(test.calculateLongestPath(player));
+        // System.out.println(test.isCurriculumCompleted(player, curriculumCard));
+        // System.out.println(test.claimCourse(courseTest, player.getId(), courseTest.type()));
 
 	}
 
 }
 
-    //     + calculateLongestPath(player : Player) : int
-    //     + isCurriculumCompleted(player : Player, curriculum : CurriculumCard) : boolean
