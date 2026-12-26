@@ -1,14 +1,19 @@
 package fr.utbm.ap4b.model;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import java.io.File;
+
+import java.io.FileInputStream;
 import java.io.IOException;
+import java.io.InputStream;
 
 // public abstract class Deck {
 public class Game {
@@ -66,7 +71,7 @@ public class Game {
     private int courseCardsDrawnThisTurn;
     private boolean finalRoundStarted = false;
     private boolean gameOver = false;
-    private List<CurriculumCard> pendingCurriculumCards;
+    private List<CurriculumCard> pendingCurriculumCards = new ArrayList<>();
     private boolean finalScoresCalculated = false;
 
 
@@ -75,31 +80,45 @@ public class Game {
 
 
     public boolean setup(String[] playerNames, String boardName) throws IOException {
-        boolean allowDoubleCourses = false;
         int numberOfPlayer = playerNames.length;
+        boolean allowDoubleCourses = (numberOfPlayer > 2);
 
         if (numberOfPlayer < 2) 
             return false;
 
-        if (numberOfPlayer > 2) 
-            allowDoubleCourses = true;
+        loadGameData(boardName);
 
         this.rules = new Rules(numberOfPlayer, allowDoubleCourses);
-        this.players = new Player[numberOfPlayer];
+        this.pendingCurriculumCards.clear();
 
         int playerId = 1;
         int index = 0;
-
+        this.players = new Player[numberOfPlayer];
         for (String playerName : playerNames) 
             this.players[index++] = new Player(playerId++, playerName, this.rules.getCoursesPerPlayer());   
 
         this.currentPlayerId = this.players[0].getId();
 
-        loadGameData(boardName);
+
 
         return true;
     }
 
+    private void initCourseDeck() {
+        this.deckCourse = new Deck<>(() -> {
+        List<CourseCard> cards = new ArrayList<>();
+
+        for (CourseType type : CourseType.values()) {
+            for (int i = 0; i < 10; i++) {
+                cards.add(new CourseCard(type.name()));
+            }
+        }
+
+        return cards;
+    });
+
+    this.deckCourse.shuffle();
+    }
 
     public boolean isGameOver() {
         return this.gameOver;
@@ -129,53 +148,96 @@ public class Game {
 
 
     private void loadGameData(String name) throws IOException {
+        if (name == null || name.isBlank() || name.contains("/") || name.contains("\\") || name.equals(".") || name.equals(".."))
+            throw new IllegalArgumentException("Invalid board name");
 
-        this.gameboard = new Gameboard();
+        String resourcePath = "/boards/" + name + ".json";
+        InputStream input = new FileInputStream(resourcePath);
+        JsonNode boardData = new ObjectMapper().readTree(input);
 
-        // Mettre tous les sommets dans le graph
-        // Mettre toutes les arêtes dans le graph
+        if (boardData == null || !boardData.path("vertices").isArray() || !boardData.path("edges").isArray() || !boardData.path("curriculums").isArray())
+            throw new IOException("Board must contain vertices, edges and curriculums arrays: " + name);
 
-        // Mettre auusi toutes les arêtes dans l'objet Course 
+        Gameboard loadedBoard = new Gameboard();
+        Map<Integer, Specialization> specializations = new HashMap<>();
+        for (JsonNode vertex : boardData.path("vertices")) {
+            if (!vertex.path("id").isInt() || vertex.path("id").intValue() <= 0 || !vertex.path("name").isTextual() || vertex.path("name").textValue().isBlank())
+                throw new IOException("Invalid specialization in board" + name + ": " + vertex.toString());
 
-        ObjectMapper objectMapper = new ObjectMapper();
-        JsonNode jsonNode = objectMapper.readTree(new File("src/main/java/fr/utbm/ap4b/model/boards.json"));
+            int id = vertex.path("id").intValue();
+            Specialization specialization = new Specialization(vertex.path("name").textValue(), id);
+            if (specializations.putIfAbsent(id, specialization) != null)
+                throw new IOException("Duplicate specialization id " + id + " in board: " + name);
 
-        JsonNode verticesNode = jsonNode.get("vertices");
-
-        if (verticesNode != null && verticesNode.isArray()) {
-            for (JsonNode vertexJSON : verticesNode) {
-                
-                String vertexString = vertexJSON.asText(); // Ici, asText() fonctionne car c'est une String !
-
-                System.out.println(vertexString);
-
-                this.gameboard.addVertex(new Specialization(vertexString));
-
-            }
+            loadedBoard.addVertex(specialization);
         }
 
-        System.out.println(this.gameboard.vertexSet());
+        Set<Integer> courseIds = new HashSet<>();
+        for (JsonNode edge : boardData.path("edges")) {
+            if (!edge.path("id").isInt() || edge.path("id").intValue() <= 0
+                    || !edge.path("source").isInt() || !edge.path("target").isInt()
+                    || !edge.path("length").isInt() || edge.path("length").intValue() < 1
+                    || edge.path("length").intValue() > 6 || !edge.path("type").isTextual())
+                throw new IOException("Invalid course in board: " + name);
 
-        // // Specialization[] arrayOfSpecialization = ReadBoards.getSpecializations();
-        // String[] arrayOfStringSpecialization;
-        // Specialization[] arrayOfSpecialization;
-        
+            int id = edge.path("id").intValue();
+            if (!courseIds.add(id))
+                throw new IOException("Duplicate course id " + id + " in board: " + name);
 
-        // for (Specialization Specialization : arrayOfSpecialization) {
+            Specialization source = specializations.get(edge.path("source").intValue());
+            Specialization target = specializations.get(edge.path("target").intValue());
+            if (source == null || target == null || source.equals(target))
+                throw new IOException("Invalid endpoints for course " + id + " in board: " + name);
 
-        //     this.gameboard.addVertex(Specialization);
-            
-        // }
-       
+            CourseType type;
+            try {
+                type = CourseType.valueOf(edge.path("type").textValue());
+            } catch (IllegalArgumentException exception) {
+                throw new IOException("Invalid type for course " + id + " in board: " + name, exception);
+            }
+
+            Course course = new Course(type, id, edge.path("length").intValue(), 0, source, target);
+            if (!loadedBoard.addEdge(source, target, course))
+                throw new IOException("Unable to add course " + id + " in board: " + name);
+        }
+
+        List<CurriculumCard> curriculumCards = new ArrayList<>();
+        Set<Integer> curriculumIds = new HashSet<>();
+        for (JsonNode curriculum : boardData.path("curriculums")) {
+            if (!curriculum.path("id").isInt() || curriculum.path("id").intValue() <= 0 
+                    || !curriculum.path("source").isInt() || !curriculum.path("target").isInt()
+                    || !curriculum.path("points").isInt() || curriculum.path("points").intValue() < 0)
+                throw new IOException("Invalid curriculum in board: " + name);
+
+            int id = curriculum.path("id").intValue();
+            if (!curriculumIds.add(id))
+                throw new IOException("Duplicate curriculum id " + id + " in board: " + name);
+
+            Specialization source = specializations.get(curriculum.path("source").intValue());
+            Specialization target = specializations.get(curriculum.path("target").intValue());
+            if (source == null || target == null || source.equals(target))
+                throw new IOException("Invalid endpoints for curriculum " + id + " in board: " + name);
+
+            curriculumCards.add(new CurriculumCard(id, source, target, curriculum.path("points").intValue()));
+        }
+
+        Deck<CurriculumCard> loadedCurriculums = new Deck<>(() -> curriculumCards);
+        loadedCurriculums.shuffle();
+        this.gameboard = loadedBoard;
+        this.deckCurriculum = loadedCurriculums;
     }
 
     public boolean drawCourseCard() {
+        if (this.rules == null || isGameOver() || !this.pendingCurriculumCards.isEmpty() || this.courseCardsDrawnThisTurn >= this.rules.maxCourseCardDrawsPerTurn)
+            return false;
+
         if (this.deckCourse.isEmpty())
             return false;
 
         Player player = getCurrentPlayer();
         CourseCard card = this.deckCourse.draw();
         player.addCourseCard(card);
+        this.courseCardsDrawnThisTurn++;
 
         return true;
     }
@@ -188,6 +250,7 @@ public class Game {
                 || this.players == null
                 || this.rules == null
                 || this.courseCardsDrawnThisTurn >= this.rules.maxCourseCardDrawsPerTurn
+                || !this.pendingCurriculumCards.isEmpty()
                 || this.gameOver) {
             return false;
         }
@@ -213,7 +276,7 @@ public class Game {
     }
 
     public boolean endTurn() {
-        if (isGameOver() || this.players == null || this.players.length == 0) 
+        if (isGameOver() || this.players == null || this.players.length == 0 || !this.pendingCurriculumCards.isEmpty())
             return false;
 
         int currentIndex = -1;
@@ -236,11 +299,44 @@ public class Game {
     }
 
     public List<CurriculumCard> drawCurriculumCards() {
-        throw new UnsupportedOperationException("Not implemented");
+        if (this.rules == null || this.deckCurriculum == null)
+            throw new IllegalStateException("Curriculum deck is not initialized");
+
+        if (this.gameOver || this.courseCardsDrawnThisTurn > 0)
+            throw new IllegalStateException("Cannot draw curriculum cards during this turn");
+        
+        if (!this.pendingCurriculumCards.isEmpty())
+            throw new IllegalStateException("Curriculum cards are awaiting selection");
+
+        while (this.pendingCurriculumCards.size() < this.rules.curriculumCardsPerDraw && !this.deckCurriculum.isEmpty()) 
+            this.pendingCurriculumCards.add(this.deckCurriculum.draw());
+
+        return List.copyOf(this.pendingCurriculumCards);
     }
 
     public boolean chooseCurriculumCards(List<Integer> indices) {
-        throw new UnsupportedOperationException("Not implemented");
+        if (this.rules == null || this.deckCurriculum == null)
+            throw new IllegalStateException("Curriculum deck is not initialized");
+
+        if (this.gameOver || this.pendingCurriculumCards.isEmpty() || indices == null || indices.size() < this.rules.minCurriculumPerDraw)
+            return false;
+
+        Set<Integer> selectedIndices = new HashSet<>();
+        for (Integer index : indices) 
+            if (index == null || index < 0 || index >= this.pendingCurriculumCards.size() || !selectedIndices.add(index))
+                return false;
+
+        Player player = this.getCurrentPlayer();
+        for (int i = 0; i < this.pendingCurriculumCards.size(); i++) {
+            CurriculumCard card = this.pendingCurriculumCards.get(i);
+            if (selectedIndices.contains(i))
+                player.addCurriculumCard(card);
+            else
+                this.deckCurriculum.getCards().add(card);
+        }
+
+        this.pendingCurriculumCards.clear();
+        return this.endTurn();
     }
 
     public boolean claimCourse(int courseId, CourseType chosenColor) {
@@ -260,7 +356,9 @@ public class Game {
     }
 
     public Gameboard getGameboard() {
-        throw new UnsupportedOperationException("Not implemented");
+        if (this.gameboard == null)
+            throw new IllegalStateException("Gameboard is not initialized");
+        return this.gameboard;
     }
 
     public List<CourseCard> getRevealedCards() {
@@ -293,11 +391,9 @@ public class Game {
 
         String[] playerName = {"Enzo", "Célien", "Yann", "Lilko"};
 
-        game.setup(playerName, "Monkey");
+        game.setup(playerName, "default");
         // System.out.println(game.getPlayers());
         // System.out.println(game.isFinalRoundStarted());
-
-        game.loadGameData("Monkey");
 
         // CourseCard QC = new CourseCard("QC"); 
         // CourseCard OM = new CourseCard("OM"); 
