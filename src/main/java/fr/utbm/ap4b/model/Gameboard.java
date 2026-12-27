@@ -16,7 +16,6 @@ public class Gameboard extends Multigraph<Specialization, Course> {
         super(null, null, false);
     }
 
-
     public ArrayList<Course> getCoursesById(int value) {
 
         Set<Course> arrayOfAllCourses = this.edgeSet();
@@ -26,7 +25,7 @@ public class Gameboard extends Multigraph<Specialization, Course> {
 
             int ownerId = course.ownerId();
 
-            if(ownerId == value) {
+            if (ownerId == value) {
 
                 arrayOfAvailableCourses.add(course);
 
@@ -36,34 +35,44 @@ public class Gameboard extends Multigraph<Specialization, Course> {
         return arrayOfAvailableCourses;
     }
 
-
-    public ArrayList<Course> getAvailableCourses(boolean doubleCoursesAllowed) {
+    public ArrayList<Course> getClaimableCourses(boolean doubleCoursesAllowed, int playerId) {
 
         ArrayList<Course> arrayOfAvailableCourses = new ArrayList<Course>();
+        ArrayList<Course> arrayOfPlayerCourses = new ArrayList<Course>();
 
-        // Utiliser 0 comme valeur null
+        ArrayList<Course> arrayOfEdges;
 
         arrayOfAvailableCourses = this.getCoursesById(0);
 
-        // Techniquement si les routes doubles sont activées, alors pas besoin.
-        // Et si elle sont désactivées, alors le graph n'en contient pas. 
-        // Donc pas besoin de la variable ?
-        
-        // if (!doubleCoursesAllowed) {
+        if (doubleCoursesAllowed) {
 
-        // }
+            arrayOfPlayerCourses = this.getCoursesById(playerId);
+
+            for (Course course : arrayOfPlayerCourses) {
+
+                arrayOfEdges = new ArrayList<Course>(this.getAllEdges(course.source(), course.target()));
+
+                // Regarde le nombre d'arête qui existe entre 2 sommets
+                if (arrayOfEdges.size() >= 2) {
+
+                    for (Course doulbeCourse : arrayOfEdges) {
+
+                        if (doulbeCourse.ownerId() == 0) {
+                            arrayOfAvailableCourses.remove(doulbeCourse);
+                        }
+                    }
+                }
+            }
+        }
 
         return arrayOfAvailableCourses;
     }
 
-
     public boolean claimCourse(Course course, int playerId, CourseType chosenColor) {
 
-        System.err.println(course.ownerId());
-
-        if (course.ownerId() != 0) {return false;}
-        System.err.println("Oui");
-
+        if (course.ownerId() != 0) {
+            return false;
+        }
 
         // Enlève l'arêtre
         this.removeEdge(course);
@@ -76,25 +85,21 @@ public class Gameboard extends Multigraph<Specialization, Course> {
         return true;
     }
 
-
     public boolean isCurriculumCompleted(Player player, CurriculumCard curriculum) {
 
-        // MaskSubgraph takes predicates for elements to EXCLUDE (mask out)
         Graph<Specialization, Course> ownerSubgraph = new MaskSubgraph<>(
-            this,
-            vertex -> false, // Do not mask any vertices
-            edge -> !(player.getId() != edge.ownerId())
-        );
+                this,
+                vertex -> false,
+                edge -> !(player.getId() != edge.ownerId()));
 
-        // Check reachability on the subgraph
         ConnectivityInspector<Specialization, Course> inspector = new ConnectivityInspector<>(ownerSubgraph);
         boolean connected = inspector.pathExists(curriculum.SpecializationA(), curriculum.SpecializationB());
 
         return connected;
     }
 
-
-    private int deepFirstSearch(Graph<Specialization, Course> graph, Specialization currentVertex, Set<Course> usedCourses) {
+    private int deepFirstSearch(Graph<Specialization, Course> graph, Specialization currentVertex,
+            Set<Course> usedCourses) {
 
         int longestPathFromHere = 0;
 
@@ -102,7 +107,9 @@ public class Gameboard extends Multigraph<Specialization, Course> {
         for (Course course : graph.edgesOf(currentVertex)) {
 
             // Vérifier si l'arête a déjà été utilisée.
-            if (usedCourses.contains(course)) { continue; }
+            if (usedCourses.contains(course)) {
+                continue;
+            }
 
             // Marquer l'arête comme utilisée.
             usedCourses.add(course);
@@ -123,15 +130,13 @@ public class Gameboard extends Multigraph<Specialization, Course> {
         return longestPathFromHere;
     }
 
-
     public int calculateLongestPath(Player player) {
 
         // Création du sous-graphe contenant uniquement les routes du joueur.
         Graph<Specialization, Course> ownerSubgraph = new MaskSubgraph<>(
-            this,
-            vertex -> false,
-            edge -> player.getId() != edge.ownerId()
-        );
+                this,
+                vertex -> false,
+                edge -> player.getId() != edge.ownerId());
 
         int longestPath = 0;
 
@@ -149,4 +154,3 @@ public class Gameboard extends Multigraph<Specialization, Course> {
     }
 
 }
-
