@@ -3,18 +3,19 @@ package fr.utbm.ap4b.model;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Set;
-import java.util.ListIterator;
 
 import org.jgrapht.graph.Multigraph;
 import org.jgrapht.graph.MaskSubgraph;
 import org.jgrapht.Graph;
 import org.jgrapht.alg.connectivity.ConnectivityInspector;
+import org.jgrapht.Graphs;
 
 public class Gameboard extends Multigraph<Specialization, Course> {
 
     public Gameboard() {
         super(null, null, false);
     }
+
 
     public ArrayList<Course> getCoursesById(int value) {
 
@@ -35,10 +36,10 @@ public class Gameboard extends Multigraph<Specialization, Course> {
         return arrayOfAvailableCourses;
     }
 
+
     public ArrayList<Course> getAvailableCourses(boolean doubleCoursesAllowed) {
 
         ArrayList<Course> arrayOfAvailableCourses = new ArrayList<Course>();
-
 
         // Utiliser 0 comme valeur null
 
@@ -54,6 +55,7 @@ public class Gameboard extends Multigraph<Specialization, Course> {
 
         return arrayOfAvailableCourses;
     }
+
 
     public boolean claimCourse(Course course, int playerId, CourseType chosenColor) {
 
@@ -74,13 +76,14 @@ public class Gameboard extends Multigraph<Specialization, Course> {
         return true;
     }
 
+
     public boolean isCurriculumCompleted(Player player, CurriculumCard curriculum) {
 
         // MaskSubgraph takes predicates for elements to EXCLUDE (mask out)
         Graph<Specialization, Course> ownerSubgraph = new MaskSubgraph<>(
             this,
             vertex -> false, // Do not mask any vertices
-            edge -> !(player.getId() == edge.ownerId()) // Mask edges with a different ownerId
+            edge -> !(player.getId() != edge.ownerId())
         );
 
         // Check reachability on the subgraph
@@ -90,181 +93,60 @@ public class Gameboard extends Multigraph<Specialization, Course> {
         return connected;
     }
 
-    public int calculateLongestPath(Player player) {
 
-        ArrayList<Course> arrayOfPlayerCourses = new ArrayList<Course>();
+    private int deepFirstSearch(Graph<Specialization, Course> graph, Specialization currentVertex, Set<Course> usedCourses) {
 
-        ArrayList<Course> arrayOfCurrentPath = new ArrayList<Course>();
+        int longestPathFromHere = 0;
 
-        Set<Specialization> arrayOfVertex = new HashSet<>();
+        // Récupérer toutes les arêtes reliées au sommet actuel.
+        for (Course course : graph.edgesOf(currentVertex)) {
 
-        Set<Course> arrayOfAdjacent = new HashSet<>();
+            // Vérifier si l'arête a déjà été utilisée.
+            if (usedCourses.contains(course)) { continue; }
 
-        ArrayList<Course> arrayOfLongestPath = new ArrayList<Course>();
+            // Marquer l'arête comme utilisée.
+            usedCourses.add(course);
 
+            // Récupérer le sommet opposé.
+            Specialization nextVertex = Graphs.getOppositeVertex(graph, course, currentVertex);
 
-        arrayOfPlayerCourses = this.getCoursesById(player.getId());
+            // Calculer la longueur du parcours en continuant depuis ce sommet.
+            int currentPathLength = course.length() + deepFirstSearch(graph, nextVertex, usedCourses);
 
+            // Mettre à jour la meilleure longueur trouvée.
+            longestPathFromHere = Math.max(longestPathFromHere, currentPathLength);
 
-        boolean changeInCurrentPath = false;
-
-        ListIterator<Course> itr = arrayOfPlayerCourses.listIterator();
-
-
-        // for (Course thisCourse : arrayOfPlayerCourses) { 
-        while (itr.hasNext()) {
-            Course thisCourse = itr.next();
-
-            System.out.println("thisCourse");
-            System.out.println("thisCourse");
-            System.out.println("thisCourse");
-            System.out.println(thisCourse);
-
-            arrayOfCurrentPath.add(thisCourse);
-
-
-
-            arrayOfVertex.add(thisCourse.source());
-            arrayOfVertex.add(thisCourse.target());
-
-            System.out.println("arrayOfVertex");
-            System.out.println(arrayOfVertex);
-
-        //     // Tester quand il reste 1 valeur et 0 valeur dans le tableau  !!!!!!!!!!!
-
-            do  {
-
-        //         // Regarder les routes adjactentes de tous les sommets dans mon tableau de sommets
-        //         // Ajouter toutes les routes qui ont le même id + mettre leurs sommets dans le tableau des sommets
-        //         // Supprimer les routes du tableau arrayOfPlayerCourses
-        //         // Faire juqu'à ce que ça ne bouge plus 
-                
-                changeInCurrentPath = false;
-
-
-                for (Specialization vertex : arrayOfVertex) { 
-
-                    // System.out.println("vertex");
-                    // System.out.println(vertex);
-
-                    // System.out.println("For Edges");
-                    // System.out.println(this.incomingEdgesOf(vertex));
-                    // System.out.println(this.incomingEdgesOf(vertex).size());
-
-                    arrayOfAdjacent.addAll(this.incomingEdgesOf(vertex));
-
-                }
-
-                // System.out.println("");
-                // System.out.println("Total arrayOfAdjacent");
-                // System.out.println(arrayOfAdjacent);
-                // System.out.println(arrayOfAdjacent.size());
-                // System.out.println("");
-
-
-                for (Course courseToExplore : arrayOfAdjacent) {
-
-                    // System.out.println("Non");
-                    System.out.println(courseToExplore);
-
-                    // if(courseToExplore.ownerId() == player.getId()) {
-
-                    //     System.out.println("NORMALEMENT OUI");
-
-
-                    // }
-
-                    if(courseToExplore.ownerId() == player.getId() && !arrayOfCurrentPath.contains(courseToExplore) ) {
-
-                        System.out.println("OUI");
-                    // if(courseToExplore.id() == player.getId() && !arrayOfCurrentPath.contains(courseToExplore)) {
-
-                        arrayOfVertex.add(courseToExplore.source());
-                        arrayOfVertex.add(courseToExplore.target());
-
-                        arrayOfCurrentPath.add(courseToExplore);
-
-                        changeInCurrentPath = true;
-
-                        arrayOfPlayerCourses.remove(courseToExplore);
-
-                    }
-                }
-
-            } while (changeInCurrentPath);
-
-
-            if (arrayOfLongestPath.size() <=  arrayOfCurrentPath.size()) {
-                
-                arrayOfLongestPath = new ArrayList<>(arrayOfCurrentPath);
-            }
-            
-            // réinitialisation
-            arrayOfCurrentPath = new ArrayList<Course>();
-            arrayOfVertex = new HashSet<>();
-            arrayOfAdjacent = new HashSet<>();
-        
+            // Backtracking : libérer l'arête.
+            usedCourses.remove(course);
         }
-      
-        return arrayOfLongestPath.size();
+
+        return longestPathFromHere;
     }
 
-    public static void main(String[] args) {
-		
-        Gameboard test = new Gameboard();
-        Player player = new Player(2, "Enzo", 0);
 
-        // ArrayList<Course> courses = test.getAvailableCourses(true);
+    public int calculateLongestPath(Player player) {
 
-        // Specialization a = new Specialization("a");
-        // Specialization b = new Specialization("b");
-        // CourseType OM = CourseType.valueOf("OM");
-        // Course courseTest = new Course(OM, 5, 0, a, b);
+        // Création du sous-graphe contenant uniquement les routes du joueur.
+        Graph<Specialization, Course> ownerSubgraph = new MaskSubgraph<>(
+            this,
+            vertex -> false,
+            edge -> player.getId() != edge.ownerId()
+        );
 
-        // Set<Course> courses2 = test.edgeSet();
+        int longestPath = 0;
 
+        // Essayer chaque sommet comme point de départ.
+        for (Specialization vertex : ownerSubgraph.vertexSet()) {
 
-        // Course courseTest = new Course(OM, 5, 0, a, b);
+            Set<Course> usedCourses = new HashSet<>();
 
-        // Set<Specialization> setSpecialization = test.vertexSet();
+            int currentPathLength = deepFirstSearch(ownerSubgraph, vertex, usedCourses);
 
-        // Specialization a = new Specialization("a");
-        // Specialization b = new Specialization("b");
+            longestPath = Math.max(longestPath, currentPathLength);
+        }
 
-        //   for (Specialization specialization : setSpecialization) {
-
-        //     if (specialization.id() == 4) {
-        //         a = specialization;
-        //         System.out.println(specialization);
-
-        //     }
-
-        //     if (specialization.id() == 5) {
-        //         b = specialization;
-        //         System.out.println(specialization);
-        //     }
-            
-        // }
-
-        // for (Course course : courses2) {
-
-        //     System.out.println(course);
-        //     if (course.id() == 1) {
-        //         courseTest = course;
-
-        //         System.out.println(courseTest);
-
-        //     }
-            
-        // }
-
-        // CurriculumCard curriculumCard = new CurriculumCard(a, b);
-        // System.out.println(test.getAvailableCourses(false));
-        // System.out.println(test.calculateLongestPath(player));
-        // System.out.println(test.isCurriculumCompleted(player, curriculumCard));
-        // System.out.println(test.claimCourse(courseTest, player.getId(), courseTest.type()));
-
-	}
+        return longestPath;
+    }
 
 }
 
