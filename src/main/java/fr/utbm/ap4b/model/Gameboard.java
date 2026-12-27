@@ -37,21 +37,39 @@ public class Gameboard extends Multigraph<Specialization, Course> {
     }
 
 
-    public ArrayList<Course> getAvailableCourses(boolean doubleCoursesAllowed) {
+    public ArrayList<Course> getAvailableCourses(boolean doubleCoursesAllowed, int playerId) {
 
         ArrayList<Course> arrayOfAvailableCourses = new ArrayList<Course>();
+        ArrayList<Course> arrayOfPlayerCourses = new ArrayList<Course>();
 
-        // Utiliser 0 comme valeur null
+        ArrayList<Course> arrayOfEdges;
 
         arrayOfAvailableCourses = this.getCoursesById(0);
 
-        // Techniquement si les routes doubles sont activées, alors pas besoin.
-        // Et si elle sont désactivées, alors le graph n'en contient pas. 
-        // Donc pas besoin de la variable ?
-        
-        // if (!doubleCoursesAllowed) {
+        if (doubleCoursesAllowed) {
 
-        // }
+            arrayOfPlayerCourses = this.getCoursesById(playerId);
+
+            for (Course course : arrayOfPlayerCourses) {
+
+                arrayOfEdges = new ArrayList<Course>(this.getAllEdges(course.source(), course.target())); 
+                
+                // Regarde le nombre d'arête qui existe entre 2 sommets 
+                if(arrayOfEdges.size() >= 2) {
+
+                    for (Course doulbeCourse : arrayOfEdges) {
+
+                        if (doulbeCourse.ownerId() == 0) {
+                            arrayOfAvailableCourses.remove(doulbeCourse);
+                        }
+                    }
+
+                }
+
+                
+            }
+
+        }
 
         return arrayOfAvailableCourses;
     }
@@ -59,11 +77,7 @@ public class Gameboard extends Multigraph<Specialization, Course> {
 
     public boolean claimCourse(Course course, int playerId, CourseType chosenColor) {
 
-        System.err.println(course.ownerId());
-
         if (course.ownerId() != 0) {return false;}
-        System.err.println("Oui");
-
 
         // Enlève l'arêtre
         this.removeEdge(course);
@@ -79,14 +93,12 @@ public class Gameboard extends Multigraph<Specialization, Course> {
 
     public boolean isCurriculumCompleted(Player player, CurriculumCard curriculum) {
 
-        // MaskSubgraph takes predicates for elements to EXCLUDE (mask out)
         Graph<Specialization, Course> ownerSubgraph = new MaskSubgraph<>(
             this,
-            vertex -> false, // Do not mask any vertices
+            vertex -> false, 
             edge -> !(player.getId() != edge.ownerId())
         );
 
-        // Check reachability on the subgraph
         ConnectivityInspector<Specialization, Course> inspector = new ConnectivityInspector<>(ownerSubgraph);
         boolean connected = inspector.pathExists(curriculum.SpecializationA(), curriculum.SpecializationB());
 
