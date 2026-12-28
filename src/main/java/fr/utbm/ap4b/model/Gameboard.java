@@ -82,12 +82,12 @@ public class Gameboard extends Multigraph<Specialization, Course> {
 
         Graph<Specialization, Course> ownerSubgraph = new MaskSubgraph<>(
             this,
-            vertex -> false, 
-            edge -> !(player.getId() != edge.ownerId())
+            vertex -> false,
+                edge -> player.getId() != edge.ownerId()
         );
 
         ConnectivityInspector<Specialization, Course> inspector = new ConnectivityInspector<>(ownerSubgraph);
-        boolean connected = inspector.pathExists(curriculum.SpecializationA(), curriculum.SpecializationB());
+        boolean connected = inspector.pathExists(curriculum.getSpecializationA(), curriculum.getSpecializationB());
 
         return connected;
     }

@@ -7,11 +7,11 @@ public class CurriculumCard extends Card {
     private Specialization SpecializationB;
     private int points;
 
-    public Specialization SpecializationA() {
+    public Specialization getSpecializationA() {
         return this.SpecializationA;
     }
 
-    public Specialization SpecializationB() {
+    public Specialization getSpecializationB() {
         return this.SpecializationB;
     }
 

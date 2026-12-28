@@ -26,6 +26,10 @@ public class Deck <T extends Card> {
         return this.cards.remove(0);
     }
 
+    public void add(T card) {
+        this.cards.add(card);
+    }
+
     public T pick(int index) {
 
         //* Useless btw
@@ -33,7 +37,7 @@ public class Deck <T extends Card> {
             throw new IllegalArgumentException("The deck is empty");        
 
         if (index < 0 || index >= this.cards.size()) 
-            throw new IllegalArgumentException("Index not valid");        
+            throw new IllegalArgumentException("Index not valid");
 
         return this.cards.remove(index);
     }

@@ -1,5 +1,6 @@
 package fr.utbm.ap4b.model;
 
+import java.rmi.UnexpectedException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -73,9 +74,10 @@ public class Game {
     private boolean gameOver = false;
     private List<CurriculumCard> pendingCurriculumCards = new ArrayList<>();
     private boolean finalScoresCalculated = false;
-
+    private List<Player> Rank;
 
     public Game() {
+
     }
 
 
@@ -83,7 +85,7 @@ public class Game {
         int numberOfPlayer = playerNames.length;
         boolean allowDoubleCourses = (numberOfPlayer > 3);
 
-        if (numberOfPlayer < 2) 
+        if (numberOfPlayer < 2)
             return false;
 
         loadGameData(boardName);
@@ -95,12 +97,26 @@ public class Game {
         int playerId = 1;
         int index = 0;
         this.players = new Player[numberOfPlayer];
-        for (String playerName : playerNames) 
-            this.players[index++] = new Player(playerId++, playerName, this.rules.getCoursesPerPlayer());   
+        for (String playerName : playerNames)
+            this.players[index++] = new Player(playerId++, playerName, this.rules.getCoursesPerPlayer());
 
         this.currentPlayerId = this.players[0].getId();
 
+        if(this.revealedCards.size() + this.deckCourse.size() < rules.revealedCourseCardsCount+1)
+            throw new UnexpectedException("Number of cards available and revealed in the deck is less than 6");
 
+        if(this.deckCourse.size() < 1)
+            throw new UnexpectedException("Deck Course is empty");
+
+        while (this.revealedCards.size() < rules.revealedCourseCardsCount+1) {
+            revealedCards.add(deckCourse.pick(0));
+        }
+
+        for(Player player : players){
+            while(player.getCourses().size() < rules.coursesPerPlayer+1){
+                player.addCourseCard(deckCourse.pick(0));
+            }
+        }
 
         return true;
     }
@@ -147,12 +163,12 @@ public class Game {
         throw new IllegalStateException("Current player not found");
     }
 
-
     private void loadGameData(String name) throws IOException {
         if (name == null || name.isBlank() || name.contains("/") || name.contains("\\") || name.equals(".") || name.equals(".."))
             throw new IllegalArgumentException("Invalid board name");
 
-        String resourcePath = "/boards/" + name + ".json";
+        String resourcePath = "../../../../resources/boards/" + name + ".json"; //Le chemin était absolue et donc on partait de la racine
+                                                                                //J'ai donc mis un chemin relatif (j'ai truth le reste)
         InputStream input = new FileInputStream(resourcePath);
         JsonNode boardData = new ObjectMapper().readTree(input);
 
@@ -205,7 +221,7 @@ public class Game {
         List<CurriculumCard> curriculumCards = new ArrayList<>();
         Set<Integer> curriculumIds = new HashSet<>();
         for (JsonNode curriculum : boardData.path("curriculums")) {
-            if (!curriculum.path("id").isInt() || curriculum.path("id").intValue() <= 0 
+            if (!curriculum.path("id").isInt() || curriculum.path("id").intValue() <= 0
                     || !curriculum.path("source").isInt() || !curriculum.path("target").isInt()
                     || !curriculum.path("points").isInt() || curriculum.path("points").intValue() < 0)
                 throw new IOException("Invalid curriculum in board: " + name);
@@ -269,7 +285,7 @@ public class Game {
         this.courseCardsDrawnThisTurn += drawsUsed;
         this.getCurrentPlayer().addCourseCard(card);
 
-        if (this.deckCourse != null && !this.deckCourse.isEmpty()) 
+        if (this.deckCourse != null && !this.deckCourse.isEmpty())
             this.revealedCards.getCards().add(index, this.deckCourse.draw());
 
         this.courseCardsDrawnThisTurn++;
@@ -288,7 +304,7 @@ public class Game {
             }
         }
 
-        if (currentIndex == -1) 
+        if (currentIndex == -1)
             return false;
 
         int nextIndex = (currentIndex + 1) % this.players.length;
@@ -305,11 +321,11 @@ public class Game {
 
         if (this.gameOver || this.courseCardsDrawnThisTurn > 0)
             throw new IllegalStateException("Cannot draw curriculum cards during this turn");
-        
+
         if (!this.pendingCurriculumCards.isEmpty())
             throw new IllegalStateException("Curriculum cards are awaiting selection");
 
-        while (this.pendingCurriculumCards.size() < this.rules.curriculumCardsPerDraw && !this.deckCurriculum.isEmpty()) 
+        while (this.pendingCurriculumCards.size() < this.rules.curriculumCardsPerDraw && !this.deckCurriculum.isEmpty())
             this.pendingCurriculumCards.add(this.deckCurriculum.draw());
 
         return List.copyOf(this.pendingCurriculumCards);
@@ -323,7 +339,7 @@ public class Game {
             return false;
 
         Set<Integer> selectedIndices = new HashSet<>();
-        for (Integer index : indices) 
+        for (Integer index : indices)
             if (index == null || index < 0 || index >= this.pendingCurriculumCards.size() || !selectedIndices.add(index))
                 return false;
 
@@ -375,12 +391,23 @@ public class Game {
         throw new UnsupportedOperationException("Not implemented");
     }
 
-    public int getRemainingLastTurns() {
-        throw new UnsupportedOperationException("Not implemented");
+    public int getRemainingLastTurns() { //Je ne suis pas sûr d'avoir bien compris ce qui etait attendu mais tkt j'ai essayé qqch pour le get
+        return this.remainingLastTurns;
     }
 
     public List<Player> getRanking() {
-        throw new UnsupportedOperationException("Not implemented");
+        Player[] WaitingList = new Player[this.players.length];
+        WaitingList[0] = this.players[0];
+        for(int j = 1; j < players.length; j++){
+            for (int i = 1; i < WaitingList.length; i++) {
+                if (WaitingList[i].getScore() < this.players[j + 1].getScore()) {
+                    Player TempPlayer = WaitingList[i];
+                    WaitingList[i] = this.players[j + 1];
+                    WaitingList[i + 1] = TempPlayer;
+                }
+            }
+        }
+        return Arrays.asList(WaitingList);
     }
 
     public Gameboard getGameboard() {
@@ -390,7 +417,11 @@ public class Game {
     }
 
     public List<CourseCard> getRevealedCards() {
-        throw new UnsupportedOperationException("Not implemented");
+        if(revealedCards == null) {
+            throw new UnknownError("RevealedCards is empty");
+        }
+
+        return revealedCards.getCards();
     }
 
     private void completeTurn() {
@@ -398,17 +429,68 @@ public class Game {
     }
 
     private void startFinalRound() {
-        throw new UnsupportedOperationException("Not implemented");
+        boolean RealEndTurn = false;
+        for(Player player : players){
+            if (player.getPawns() < this.rules.endGameThreshold+1) {
+                RealEndTurn = true;
+            }
+        }
+
+        if(!RealEndTurn){
+            finalRoundStarted = true;
+            remainingLastTurns = players.length - 1;
+
+            while(remainingLastTurns>0){
+                //Rajouter la fonction qui fait jouer un tour a un joueur
+                //Rajouter la fonction qui change de joueur
+            }
+
+            finishGame();
+        }
     }
 
     private void finishGame() {
-        throw new UnsupportedOperationException("Not implemented");
+        calculateFinalScores();
+        Rank = getRanking();
     }
 
     private void calculateFinalScores() {
-        throw new UnsupportedOperationException("Not implemented");
+        for (Player player : players) {
+            ArrayList<CurriculumCard> curri = player.getCurriculums();
+
+            for (CurriculumCard curriculum : curri) {
+                if (this.gameboard.isCurriculumCompleted(player, curriculum)) {
+                    player.addScore(curriculum.getPoints());
+                } else {
+                    player.addScore(-curriculum.getPoints());
+                }
+            }
+        }
+
+        for (Player player : LongestPath()) {
+            player.addScore(this.rules.longestCourseBonus);
+        }
     }
-  
+
+    private List<Player> LongestPath(){
+        int maxLength = 0;
+        List<Player> longestPathPlayers = new ArrayList<>();
+
+        for (Player player : players) {
+            int length = this.gameboard.calculateLongestPath(player);
+
+            if (length > maxLength) {
+                maxLength = length;
+                longestPathPlayers.clear();
+                longestPathPlayers.add(player);
+            } else if (length == maxLength && length > 0) {
+                longestPathPlayers.add(player);
+            }
+        }
+
+        return longestPathPlayers;
+    }
+
     public static void main(String[] args)  throws IOException {
 
         Game game = new Game();
@@ -419,9 +501,9 @@ public class Game {
         // System.out.println(game.getPlayers());
         // System.out.println(game.isFinalRoundStarted());
 
-        // CourseCard QC = new CourseCard("QC"); 
-        // CourseCard OM = new CourseCard("OM"); 
-        // CourseCard TM = new CourseCard("TM"); 
+        // CourseCard QC = new CourseCard("QC");
+        // CourseCard OM = new CourseCard("OM");
+        // CourseCard TM = new CourseCard("TM");
 
         // // Utilisation si vous avez déjà une liste existante
         // List<CourseCard> existingList = new ArrayList<>();
@@ -431,14 +513,13 @@ public class Game {
         // existingList.add(QC);
         // existingList.add(OM);
         // existingList.add(TM);
-   
+
         // // On passe une fonction qui retourne cette liste : () -> existingList
         // Deck<CourseCard> deckFromExisting = new Deck<>(() -> existingList);
 
-  
+
         // System.out.println(deckFromExisting.size());
 
 	}
 
 }
-
