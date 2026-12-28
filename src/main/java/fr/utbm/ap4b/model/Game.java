@@ -101,19 +101,20 @@ public class Game {
             this.players[index++] = new Player(playerId++, playerName, this.rules.getCoursesPerPlayer());
 
         this.currentPlayerId = this.players[0].getId();
+        this.revealedCards = new Deck<>();
 
-        if(this.revealedCards.size() + this.deckCourse.size() < rules.revealedCourseCardsCount+1)
+        if(this.revealedCards.size() + this.deckCourse.size() < rules.revealedCourseCardsCount)
             throw new UnexpectedException("Number of cards available and revealed in the deck is less than 6");
 
         if(this.deckCourse.size() < 1)
             throw new UnexpectedException("Deck Course is empty");
 
-        while (this.revealedCards.size() < rules.revealedCourseCardsCount+1) {
+        while (this.revealedCards.size() < rules.revealedCourseCardsCount) {
             revealedCards.add(deckCourse.pick(0));
         }
 
         for(Player player : players){
-            while(player.getCourses().size() < rules.coursesPerPlayer+1){
+            while(player.getCourses().size() < rules.coursesPerPlayer){
                 player.addCourseCard(deckCourse.pick(0));
             }
         }
@@ -167,8 +168,7 @@ public class Game {
         if (name == null || name.isBlank() || name.contains("/") || name.contains("\\") || name.equals(".") || name.equals(".."))
             throw new IllegalArgumentException("Invalid board name");
 
-        String resourcePath = "../../../../resources/boards/" + name + ".json"; //Le chemin était absolue et donc on partait de la racine
-                                                                                //J'ai donc mis un chemin relatif (j'ai truth le reste)
+        String resourcePath = Game.class.getResourceAsStream("/boards/" + name + ".json").toString();
         InputStream input = new FileInputStream(resourcePath);
         JsonNode boardData = new ObjectMapper().readTree(input);
 
@@ -288,7 +288,6 @@ public class Game {
         if (this.deckCourse != null && !this.deckCourse.isEmpty())
             this.revealedCards.getCards().add(index, this.deckCourse.draw());
 
-        this.courseCardsDrawnThisTurn++;
         return true;
     }
 
@@ -311,6 +310,14 @@ public class Game {
         this.currentPlayerId = this.players[nextIndex].getId();
         this.nextPlayerId = this.currentPlayerId;
         this.courseCardsDrawnThisTurn = 0;
+
+        if (this.finalRoundStarted){
+            this.remainingLastTurns--;
+        }
+
+        if (this.remainingLastTurns == 0) {
+            finishGame();
+        }
 
         return true;
     }
@@ -388,7 +395,20 @@ public class Game {
     }
 
     public boolean canEndTurn() {
-        throw new UnsupportedOperationException("Not implemented");
+        boolean gameInitialized = this.rules != null && this.players != null && this.players.length > 0;
+        boolean gameRunning = gameInitialized && !isGameOver();
+        boolean noPendingCurriculums = this.pendingCurriculumCards.isEmpty();
+        boolean hasDrawnCard = this.courseCardsDrawnThisTurn > 0;
+
+        if (!gameRunning) {
+            return false;
+        }
+
+        if (!noPendingCurriculums) {
+            return false;
+        }
+
+        return hasDrawnCard;
     }
 
     public int getRemainingLastTurns() { //Je ne suis pas sûr d'avoir bien compris ce qui etait attendu mais tkt j'ai essayé qqch pour le get
@@ -396,18 +416,9 @@ public class Game {
     }
 
     public List<Player> getRanking() {
-        Player[] WaitingList = new Player[this.players.length];
-        WaitingList[0] = this.players[0];
-        for(int j = 1; j < players.length; j++){
-            for (int i = 1; i < WaitingList.length; i++) {
-                if (WaitingList[i].getScore() < this.players[j + 1].getScore()) {
-                    Player TempPlayer = WaitingList[i];
-                    WaitingList[i] = this.players[j + 1];
-                    WaitingList[i + 1] = TempPlayer;
-                }
-            }
-        }
-        return Arrays.asList(WaitingList);
+        List<Player> ranking = new ArrayList<>(Arrays.asList(this.players));
+        ranking.sort((a, b) -> Integer.compare(b.getScore(), a.getScore()));
+        return ranking;
     }
 
     public Gameboard getGameboard() {
@@ -425,7 +436,32 @@ public class Game {
     }
 
     private void completeTurn() {
-        throw new UnsupportedOperationException("Not implemented");
+        if (this.players == null || this.players.length == 0 || isGameOver())
+            return;
+
+        if (this.finalRoundStarted) {
+            this.remainingLastTurns--;
+            if (this.remainingLastTurns <= 0) {
+                finishGame();
+                return;
+            }
+        }
+
+        int currentIndex = -1;
+        for (int i = 0; i < this.players.length; i++) {
+            if (this.players[i].getId() == this.currentPlayerId) {
+                currentIndex = i;
+                break;
+            }
+        }
+
+        if (currentIndex == -1)
+            return;
+
+        int nextIndex = (currentIndex + 1) % this.players.length;
+        this.currentPlayerId = this.players[nextIndex].getId();
+        this.nextPlayerId = this.currentPlayerId;
+        this.courseCardsDrawnThisTurn = 0;
     }
 
     private void startFinalRound() {
@@ -436,15 +472,9 @@ public class Game {
             }
         }
 
-        if(!RealEndTurn){
+        if(RealEndTurn){
             finalRoundStarted = true;
             remainingLastTurns = players.length - 1;
-
-            while(remainingLastTurns>0){
-                //Rajouter la fonction qui fait jouer un tour a un joueur
-                //Rajouter la fonction qui change de joueur
-            }
-
             finishGame();
         }
     }
