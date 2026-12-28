@@ -188,7 +188,7 @@ loop Tant que la partie n'est pas terminee
         Controleur -> Partie : claimCourse(courseId, chosenColor)
         Partie -> Regles : isDoubleCourseAllowed()
         Regles --> Partie : double UE autorisee
-        Partie -> Plateau : getAvailableCourses(doubleCoursesAllowed)
+        Partie -> Plateau : getClaimableCourses(doubleCoursesAllowed, playerId)
         Plateau --> Partie : UEs disponibles
         Partie -> Partie : retrouver l'UE demandee
         Partie -> JoueurActif : placeCourses(cardCount, chosenColor)

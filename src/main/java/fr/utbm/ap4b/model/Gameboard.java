@@ -37,38 +37,27 @@ public class Gameboard extends Multigraph<Specialization, Course> {
     }
 
 
-    public ArrayList<Course> getAvailableCourses(boolean doubleCoursesAllowed, int playerId) {
+    public ArrayList<Course> getClaimableCourses(boolean doubleCoursesAllowed, int playerId) {
 
         ArrayList<Course> arrayOfAvailableCourses = new ArrayList<Course>();
-        ArrayList<Course> arrayOfPlayerCourses = new ArrayList<Course>();
 
-        ArrayList<Course> arrayOfEdges;
+        for (Course course : this.edgeSet()) {
+            if (course.ownerId() != 0)
+                continue;
 
-        arrayOfAvailableCourses = this.getCoursesById(0);
+            boolean claimedByPlayer = false;
 
-        if (doubleCoursesAllowed) {
-
-            arrayOfPlayerCourses = this.getCoursesById(playerId);
-
-            for (Course course : arrayOfPlayerCourses) {
-
-                arrayOfEdges = new ArrayList<Course>(this.getAllEdges(course.source(), course.target())); 
-                
-                // Regarde le nombre d'arête qui existe entre 2 sommets 
-                if(arrayOfEdges.size() >= 2) {
-
-                    for (Course doulbeCourse : arrayOfEdges) {
-
-                        if (doulbeCourse.ownerId() == 0) {
-                            arrayOfAvailableCourses.remove(doulbeCourse);
-                        }
+            if (doubleCoursesAllowed) {
+                for (Course parallelCourse : this.getAllEdges(course.source(), course.target())) {
+                    if (parallelCourse != course && parallelCourse.ownerId() == playerId) {
+                        claimedByPlayer = true;
+                        break;
                     }
-
                 }
-
-                
             }
 
+            if (!claimedByPlayer) 
+                arrayOfAvailableCourses.add(course);
         }
 
         return arrayOfAvailableCourses;
@@ -77,15 +66,17 @@ public class Gameboard extends Multigraph<Specialization, Course> {
 
     public boolean claimCourse(Course course, int playerId, CourseType chosenColor) {
 
-        if (course.ownerId() != 0) {return false;}
+        if (course.ownerId() != 0 || !this.containsEdge(course)) {return false;}
 
         // Enlève l'arêtre
         this.removeEdge(course);
 
-        Course newCourse = new Course(chosenColor, course.length(), playerId, course.source(), course.target());
+        CourseType type = course.type() == CourseType.CREDITS_LIBRES ? chosenColor : course.type();
+        Course newCourse = new Course(type, course.id(), course.length(), playerId, course.source(), course.target());
 
         // Remet l'arêtre une fois mise à jour
-        this.addEdge(newCourse.source(), newCourse.target(), newCourse);
+        if (!this.addEdge(newCourse.source(), newCourse.target(), newCourse))
+            throw new IllegalStateException("Unable to update course ownership");
 
         return true;
     }

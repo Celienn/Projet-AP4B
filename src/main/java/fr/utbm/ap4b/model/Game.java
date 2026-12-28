@@ -81,12 +81,13 @@ public class Game {
 
     public boolean setup(String[] playerNames, String boardName) throws IOException {
         int numberOfPlayer = playerNames.length;
-        boolean allowDoubleCourses = (numberOfPlayer > 2);
+        boolean allowDoubleCourses = (numberOfPlayer > 3);
 
         if (numberOfPlayer < 2) 
             return false;
 
         loadGameData(boardName);
+        initCourseDeck();
 
         this.rules = new Rules(numberOfPlayer, allowDoubleCourses);
         this.pendingCurriculumCards.clear();
@@ -340,7 +341,34 @@ public class Game {
     }
 
     public boolean claimCourse(int courseId, CourseType chosenColor) {
-        throw new UnsupportedOperationException("Not implemented");
+        if (this.rules == null || this.gameboard == null || this.players == null || this.gameOver || !this.pendingCurriculumCards.isEmpty() || this.courseCardsDrawnThisTurn > 0 || chosenColor == null)
+            return false;
+
+        Player player = this.getCurrentPlayer();
+        Course selected = null;
+        for (Course course : this.gameboard.getClaimableCourses(this.rules.isDoubleCourseAllowed(), player.getId())) {
+            if (course.id() == courseId) {
+                selected = course;
+                break;
+            }
+        }
+
+        if (selected == null || ((selected.type() != CourseType.CREDITS_LIBRES) && (chosenColor != selected.type()) && (chosenColor != CourseType.CREDITS_LIBRES)))
+            return false;
+
+        if (!player.placeCourses(selected.length(), chosenColor))
+            return false;
+
+        if (!this.gameboard.claimCourse(selected, player.getId(), chosenColor))
+            throw new IllegalStateException("Unable to claim an available course");
+
+        player.addScore(this.rules.getPointsPerLength(selected.length()));
+        if (!this.finalRoundStarted && player.getPawns() <= this.rules.endGameThreshold) {
+            this.finalRoundStarted = true;
+            this.remainingLastTurns = this.players.length;
+        }
+
+        return this.endTurn();
     }
 
     public boolean canEndTurn() {
@@ -378,10 +406,6 @@ public class Game {
     }
 
     private void calculateFinalScores() {
-        throw new UnsupportedOperationException("Not implemented");
-    }
-
-    private void initDecks() {
         throw new UnsupportedOperationException("Not implemented");
     }
   

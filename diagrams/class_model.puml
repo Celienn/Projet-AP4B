@@ -116,7 +116,7 @@ package "Model" {
 
     class Gameboard {
         + Gameboard()
-        + getAvailableCourses(doubleCoursesAllowed : boolean) : List<Course>
+        + getClaimableCourses(doubleCoursesAllowed : boolean, playerId : number) : List<Course>
         + calculateLongestPath(player : Player) : int
         + isCurriculumCompleted(player : Player, curriculum : CurriculumCard) : boolean
         + claimCourse(course : Course, playerId : int, chosenColor : CourseType) : boolean
