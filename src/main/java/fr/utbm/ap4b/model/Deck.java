@@ -71,12 +71,10 @@ public class Deck <T extends Card> {
         return true;
     }
 
-
     public boolean sort() {
 
         if (this.cards.isEmpty()) 
             return true;
-        cards.sort(null);
 
         if(this.cards.get(0) instanceof CourseCard) {
             cards.sort((a, b) -> ((CourseCard) a).getColor().compareTo(((CourseCard) b).getColor()));
@@ -92,8 +90,6 @@ public class Deck <T extends Card> {
         
         return false;
     }
-        
-
 
 }
 

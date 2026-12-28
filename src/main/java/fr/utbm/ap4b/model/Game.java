@@ -114,7 +114,7 @@ public class Game {
         }
 
         for(Player player : players){
-            while(player.getCourses().size() < rules.coursesPerPlayer){
+            for (int i = 0; i < 4; i++){
                 player.addCourseCard(deckCourse.pick(0));
             }
         }
@@ -168,9 +168,12 @@ public class Game {
         if (name == null || name.isBlank() || name.contains("/") || name.contains("\\") || name.equals(".") || name.equals(".."))
             throw new IllegalArgumentException("Invalid board name");
 
-        String resourcePath = Game.class.getResourceAsStream("/boards/" + name + ".json").toString();
-        InputStream input = new FileInputStream(resourcePath);
+        InputStream input = Game.class.getResourceAsStream("/boards/" + name + ".json");
+        if (input == null) {
+            throw new IOException("Board not found: " + name);
+        }
         JsonNode boardData = new ObjectMapper().readTree(input);
+        input.close();
 
         if (boardData == null || !boardData.path("vertices").isArray() || !boardData.path("edges").isArray() || !boardData.path("curriculums").isArray())
             throw new IOException("Board must contain vertices, edges and curriculums arrays: " + name);
@@ -311,12 +314,11 @@ public class Game {
         this.nextPlayerId = this.currentPlayerId;
         this.courseCardsDrawnThisTurn = 0;
 
-        if (this.finalRoundStarted){
+        if (this.finalRoundStarted) {
             this.remainingLastTurns--;
-        }
-
-        if (this.remainingLastTurns == 0) {
-            finishGame();
+            if (this.remainingLastTurns <= 0) {
+                finishGame();
+            }
         }
 
         return true;
@@ -475,16 +477,18 @@ public class Game {
         if(RealEndTurn){
             finalRoundStarted = true;
             remainingLastTurns = players.length - 1;
-            finishGame();
+            completeTurn();
         }
     }
 
     private void finishGame() {
         calculateFinalScores();
         Rank = getRanking();
+        this.gameOver = true;
     }
 
     private void calculateFinalScores() {
+        if (this.finalScoresCalculated) return;
         for (Player player : players) {
             ArrayList<CurriculumCard> curri = player.getCurriculums();
 
@@ -500,6 +504,8 @@ public class Game {
         for (Player player : LongestPath()) {
             player.addScore(this.rules.longestCourseBonus);
         }
+
+        this.finalScoresCalculated = true;
     }
 
     private List<Player> LongestPath(){
