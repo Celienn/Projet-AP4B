@@ -47,16 +47,19 @@ public class GameControlsPanel extends JPanel {
         add(this.endTurnButton);
     }
 
-    //pour definir dans le controlleur ce que doit faire chaque action
+    // pour definir dans le controlleur ce que doit faire chaque action
     public void setDrawCourseCardListener(Runnable listener) {
         this.drawCourseCardListener = listener;
     }
+
     public void setDrawCurriculumCardsListener(Runnable listener) {
         this.drawCurriculumCardsListener = listener;
     }
+
     public void setEndTurnListener(Runnable listener) {
         this.endTurnListener = listener;
     }
+
     public void setEndTurnEnabled(boolean enabled) {
         this.endTurnButton.setEnabled(enabled);
     }

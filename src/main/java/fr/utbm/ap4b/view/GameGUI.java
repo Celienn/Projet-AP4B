@@ -19,6 +19,7 @@ public class GameGUI extends JFrame {
         setSize(500, 500);
         setLayout(null);
         setVisible(true);
+        setLocationRelativeTo(null); // Centre la fenêtre à l'écran
 
         // setting close operation
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
