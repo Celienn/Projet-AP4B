@@ -4,7 +4,7 @@ import fr.utbm.ap4b.model.CourseType;
 
 public class CourseCardViewData extends CardViewData {
     
-    private CourseType color;
+    private final CourseType color;
 
     public CourseCardViewData(CourseType color, int uid) {
 

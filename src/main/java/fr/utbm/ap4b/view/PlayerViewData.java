@@ -17,12 +17,15 @@ public class PlayerViewData {
     public int getId() {
         return this.id;
     }
+
     public String getName() {
         return this.name;
     }
+
     public int getScore() {
         return this.score;
     }
+
     public int getPawnsRemaining() {
         return this.pawnsRemaining;
     }

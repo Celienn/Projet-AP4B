@@ -4,16 +4,16 @@ import java.util.List;
 
 public class GameViewData {
 
-    private final BoardViewData board; // Pas sûr pour le final ?
+    private final BoardViewData board; 
     private final List<PlayerViewData> players;
-    private int currentPlayerId; // Pas final, car à chaque tour ça change
-    private List<CourseCardViewData> revealedCourseCards; // Pas sûr du final, car le nombre de carte dans l'objet reste le même mais, l'objet va changer
-    private List<CourseCardViewData> handCourseCards; // Pas sûr du final, car le nombre de carte dans l'objet reste le même mais, l'objet va changer
-    private List<CurriculumCardViewData> curriculumCards; // Pas final, car le nombre de carte va changer
-    private boolean finalRoundStarted; // Pas final, sinon on peut pas changer la valeur
-    private final int remainingLastTurns; // Je sais pas si ça change ?
-    private boolean canEndTurn; // Pas final, sinon on peut pas changer la valeur
-    private boolean gameOver; // Pas final, sinon on peut pas changer la valeur
+    private final int currentPlayerId;
+    private final List<CourseCardViewData> revealedCourseCards; 
+    private final List<CourseCardViewData> handCourseCards; 
+    private final List<CurriculumCardViewData> curriculumCards; 
+    private final boolean finalRoundStarted; 
+    private final int remainingLastTurns;
+    private final boolean canEndTurn; 
+    private final boolean gameOver; 
 
     // Construit le plateau
     public GameViewData(

@@ -18,12 +18,15 @@ public class CurriculumCardViewData extends CardViewData {
     public String getCourseAName() {
         return this.courseAName;
     }
+
     public String getCourseBName() {
         return this.courseBName;
     }
+
     public int getPoints() {
         return this.points;
     }
+
     public boolean isCompleted() {
         return this.completed;
     }
