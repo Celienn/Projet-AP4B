@@ -7,12 +7,17 @@ public abstract class CardRenderer<T extends CardViewData> {
 
     public abstract void render(T element, Graphics2D graphics, Rectangle bounds);
 
-    protected static int CARD_BASE_WIDTH;
-    protected static int CARD_BASE_HEIGHT;
+    private static int CARD_BASE_WIDTH;
+    private static int CARD_BASE_HEIGHT;
 
-    protected void renderBackground(Graphics2D graphics, Rectangle bounds) {
+    public void renderBackground(Graphics2D graphics, Rectangle bounds) {
         throw new UnsupportedOperationException("Not implemented");
     }
 
+    public static int getCardBaseHeight() {
+        return CARD_BASE_HEIGHT;
+    }
+    public static int getCardBaseWidth() {
+        return CARD_BASE_WIDTH;
+    }
 }
-

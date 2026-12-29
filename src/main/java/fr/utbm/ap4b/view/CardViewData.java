@@ -1,10 +1,15 @@
 package fr.utbm.ap4b.view;
 
-abstract class CardViewData {
+public abstract class CardViewData {
 
-    private int uid; // -> Qui lui met une valeur ? la classe elle même avec un compteur static interne ? Un constructeur ? 
-    // Les enfants (mauvaise idée, car il peut y avoir des duplicatas)
+    // Identifiant unique pour chaque carte, ce qui va fourni par le contrôleur
+    private final int uid;
 
-    // protected int uid; -> Si on veut que les enfants puissent accéder à l'uid
+    public CardViewData(int uid) {
+        this.uid = uid;
+    }
 
+    public int getUid() {
+        return this.uid;
+    }
 }
