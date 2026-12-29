@@ -13,6 +13,10 @@ public class CourseCardViewData extends CardViewData {
         this.color = color;
     }
 
+    public CourseType getColor() {
+        return this.color;
+    }
+
 }
 
 
