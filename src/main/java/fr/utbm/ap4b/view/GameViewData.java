@@ -4,16 +4,16 @@ import java.util.List;
 
 public class GameViewData {
 
-    private final BoardViewData board;
+    private final BoardViewData board; // Pas sûr pour le final ?
     private final List<PlayerViewData> players;
-    private final int currentPlayerId;
-    private final List<CourseCardViewData> revealedCourseCards;
-    private final List<CourseCardViewData> handCourseCards;
-    private final List<CurriculumCardViewData> curriculumCards;
-    private final boolean finalRoundStarted;
-    private final int remainingLastTurns;
-    private final boolean canEndTurn;
-    private final boolean gameOver;
+    private int currentPlayerId; // Pas final, car à chaque tour ça change
+    private List<CourseCardViewData> revealedCourseCards; // Pas sûr du final, car le nombre de carte dans l'objet reste le même mais, l'objet va changer
+    private List<CourseCardViewData> handCourseCards; // Pas sûr du final, car le nombre de carte dans l'objet reste le même mais, l'objet va changer
+    private List<CurriculumCardViewData> curriculumCards; // Pas final, car le nombre de carte va changer
+    private boolean finalRoundStarted; // Pas final, sinon on peut pas changer la valeur
+    private final int remainingLastTurns; // Je sais pas si ça change ?
+    private boolean canEndTurn; // Pas final, sinon on peut pas changer la valeur
+    private boolean gameOver; // Pas final, sinon on peut pas changer la valeur
 
     // Construit le plateau
     public GameViewData(
@@ -27,6 +27,7 @@ public class GameViewData {
             int remainingLastTurns,
             boolean canEndTurn,
             boolean gameOver) {
+                
         this.board = board;
         this.players = List.copyOf(players);
         this.currentPlayerId = currentPlayerId;
@@ -42,30 +43,39 @@ public class GameViewData {
     public BoardViewData getBoard() {
         return this.board;
     }
+
     public List<PlayerViewData> getPlayers() {
         return this.players;
     }
+
     public int getCurrentPlayerId() {
         return this.currentPlayerId;
     }
+
     public List<CourseCardViewData> getRevealedCourseCards() {
         return this.revealedCourseCards;
     }
+
     public List<CourseCardViewData> getHandCourseCards() {
         return this.handCourseCards;
     }
+
     public List<CurriculumCardViewData> getCurriculumCards() {
         return this.curriculumCards;
     }
+
     public boolean isFinalRoundStarted() {
         return this.finalRoundStarted;
     }
+
     public int getRemainingLastTurns() {
         return this.remainingLastTurns;
     }
+
     public boolean canEndTurn() {
         return this.canEndTurn;
     }
+
     public boolean isGameOver() {
         return this.gameOver;
     }

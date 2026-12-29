@@ -17,12 +17,15 @@ public class SpecializationViewData {
     public int getUid() {
         return this.uid;
     }
+
     public String getName() {
         return this.name;
     }
+
     public int getX() {
         return this.x;
     }
+
     public int getY() {
         return this.y;
     }

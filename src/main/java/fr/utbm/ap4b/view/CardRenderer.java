@@ -4,7 +4,7 @@ import java.awt.Graphics2D;
 import java.awt.Rectangle;
 
 
-public abstract class CardRenderer<T extends CardViewData> implements Renderer<T> {
+public abstract class CardRenderer <T extends CardViewData> implements Renderer<T> {
 
     public abstract void render(T element, Graphics2D graphics, Rectangle bounds);
 
