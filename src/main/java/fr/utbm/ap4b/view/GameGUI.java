@@ -120,6 +120,7 @@ public class GameGUI extends JFrame {
 
     // Met à jour tous les panneaux à partir du nouvel état envoyé par le contrôleur
     public void updateView(GameViewData state) {
+
         if (state == null) {
             return;
         }
