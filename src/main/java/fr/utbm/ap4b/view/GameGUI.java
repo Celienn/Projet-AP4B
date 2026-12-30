@@ -62,8 +62,7 @@ public class GameGUI extends JFrame {
         this.handPanel.setColorSelectionListener(this::onHandColorSelected);
         this.revealedCardsPanel.setCardSelectionListener(this::onPickRevealedCourseCard);
         this.curriculumPanel.setConfirmSelectionListener(
-                () -> onChooseCurriculumCards(this.curriculumPanel.getSelectedIndices())
-        );
+                () -> onChooseCurriculumCards(this.curriculumPanel.getSelectedIndices()));
         this.controlsPanel.setDrawCourseCardListener(this::onDrawCourseCard);
         this.controlsPanel.setDrawCurriculumCardsListener(this::onDrawCurriculumCards);
         this.controlsPanel.setEndTurnListener(this::onEndTurn);
@@ -82,8 +81,7 @@ public class GameGUI extends JFrame {
                 this,
                 "Entrez les noms des joueurs séparés par des virgules :",
                 "Nouvelle partie",
-                JOptionPane.QUESTION_MESSAGE
-        );
+                JOptionPane.QUESTION_MESSAGE);
 
         if (input == null || input.isBlank()) {
             return;
@@ -147,34 +145,41 @@ public class GameGUI extends JFrame {
             this.inputListener.startGame(playerNames, boardName);
         }
     }
+
     private void onDrawCourseCard() {
         if (this.inputListener != null) {
             this.inputListener.drawCourseCard();
         }
     }
+
     private void onPickRevealedCourseCard(int index) {
         if (this.inputListener != null) {
             this.inputListener.pickRevealedCourseCard(index);
         }
     }
+
     private void onEndTurn() {
         if (this.inputListener != null) {
             this.inputListener.endTurn();
         }
     }
+
     private void onDrawCurriculumCards() {
         if (this.inputListener != null) {
             this.inputListener.drawCurriculumCards();
         }
     }
+
     private void onChooseCurriculumCards(List<Integer> indices) {
         if (this.inputListener != null) {
             this.inputListener.chooseCurriculumCards(indices);
         }
     }
+
     private void onHandColorSelected(CourseType color) {
         this.selectedCourseColor = color;
     }
+
     private void onCourseSelected(int courseUid) {
         if (this.inputListener == null) {
             return;
@@ -184,17 +189,16 @@ public class GameGUI extends JFrame {
                     this,
                     "Sélectionne d'abord une couleur de carte dans ta main.",
                     "Aucune couleur sélectionnée",
-                    JOptionPane.WARNING_MESSAGE
-            );
+                    JOptionPane.WARNING_MESSAGE);
             return;
         }
         this.inputListener.claimCourse(courseUid, this.selectedCourseColor);
     }
 
-    public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> {
-            GameGUI gui = new GameGUI();
-            gui.setVisible(true);
-        });
-    }
+    // public static void main(String[] args) {
+    //     SwingUtilities.invokeLater(() -> {
+    //         GameGUI gui = new GameGUI();
+    //         gui.setVisible(true);
+    //     });
+    // }
 }

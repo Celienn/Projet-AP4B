@@ -1,18 +1,19 @@
 package fr.utbm.ap4b;
 
-import fr.utbm.ap4b.model.CourseCard;
-import fr.utbm.ap4b.model.Player;
+import fr.utbm.ap4b.model.Game;
+import fr.utbm.ap4b.view.GameGUI;
+import fr.utbm.ap4b.controller.GameController;
+
 
 public class Main {
     public static void main(String[] args) {
-        System.out.println("Hello world !");
+        System.out.println("Hello new world !");
 
-        // Player player1 = new Player(1, "Bob", 1);
+        Game model = new Game();
+        GameGUI view = new GameGUI();
+        GameController controller = new GameController(model, view);
 
-        // CourseCard courseCard = new CourseCard("CS");
-
-        // System.out.println(player1.addCourseCard(courseCard));
-        // System.out.println(player1.getCourses());
+        // System.out.println();
 
     }
 }
