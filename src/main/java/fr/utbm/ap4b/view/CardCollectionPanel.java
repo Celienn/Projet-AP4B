@@ -1,34 +1,47 @@
 package fr.utbm.ap4b.view;
 
+import java.awt.FlowLayout;
 import java.util.ArrayList;
 import java.util.List;
 import javax.swing.JPanel;
 
 public abstract class CardCollectionPanel<T extends CardViewData> extends JPanel {
 
-    private final List<CardPanel<T>> cardPanels = new ArrayList<>();
-    private final CardRenderer<T> cardRenderer;
+    // Liste des cartes affichées par groupe
+    public final List<CardPanel<T>> cardPanels = new ArrayList<>();
+    // Liste des cartes afficchées unitairement
+    public final List<T> cards = new ArrayList<>();
+    // Le visuel de chaque carte
+    public final CardRenderer<T> cardRenderer;
 
     public CardCollectionPanel(CardRenderer<T> cardRenderer) {
         this.cardRenderer = cardRenderer;
+        setLayout(new FlowLayout(FlowLayout.LEFT, 8, 6));
     }
 
-    public void setCards(List<T> cards) {
-
+    // Remplace les cartes affichées par des nouvelles
+    public void setCards(List<T> newCards) {
+        // Vide les composants visuels et nos listes internes
         removeAll();
+        this.cardPanels.clear();
+        this.cards.clear();
 
-        cardPanels.clear();
+        if (newCards != null) {
+            for (int i = 0; i < newCards.size(); i++) {
+                T card = newCards.get(i);
+                CardPanel<T> panel = new CardPanel<>(card, this.cardRenderer);
 
-        for (T card : cards) {
+                configureCardPanel(panel, card, i);
 
-            CardPanel<T> cardPanel = new CardPanel<>(card, cardRenderer);
-
-            cardPanels.add(cardPanel);
-
-            add(cardPanel);
+                this.cards.add(card);
+                this.cardPanels.add(panel);
+                add(panel);
+            }
         }
 
         revalidate();
         repaint();
     }
+
+    public void configureCardPanel(CardPanel<T> panel, T card, int index) {}
 }
