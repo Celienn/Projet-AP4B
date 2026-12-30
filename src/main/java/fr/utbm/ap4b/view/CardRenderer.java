@@ -3,16 +3,35 @@ package fr.utbm.ap4b.view;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
 
+public abstract class CardRenderer<T extends CardViewData> implements Renderer<T> {
 
-public abstract class CardRenderer <T extends CardViewData> implements Renderer<T> {
+    protected static final int CARD_WIDTH = 100;
+    protected static final int CARD_HEIGHT = 150;
 
-    public abstract void render(T element, Graphics2D graphics, Rectangle bounds);
+    @Override
+    public abstract void render(T card, Graphics2D graphics, Rectangle bounds);
 
-    protected static int CARD_BASE_WIDTH;
-    protected static int CARD_BASE_HEIGHT;
+    protected void renderBackground(Graphics2D graphics, Rectangle bounds) {
 
-    protected  void renderBackground(Graphics2D graphics, Rectangle bounds) {
-        throw new UnsupportedOperationException("Not implemented");
+        graphics.setColor(java.awt.Color.WHITE);
+
+        graphics.fillRoundRect(
+                bounds.x,
+                bounds.y,
+                bounds.width,
+                bounds.height,
+                10,
+                10);
+
+        graphics.setColor(java.awt.Color.BLACK);
+
+        graphics.drawRoundRect(
+                bounds.x,
+                bounds.y,
+                bounds.width,
+                bounds.height,
+                10,
+                10);
     }
 
 }
