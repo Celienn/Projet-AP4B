@@ -5,8 +5,8 @@ import java.awt.Rectangle;
 
 public abstract class CardRenderer<T extends CardViewData> implements Renderer<T> {
 
-    protected static final int CARD_WIDTH = 100;
-    protected static final int CARD_HEIGHT = 150;
+    protected static final int CARD_BASE_WIDTH = 100;
+    protected static final int CARD_BASE_HEIGHT = 150;
 
     @Override
     public abstract void render(T card, Graphics2D graphics, Rectangle bounds);
