@@ -1,6 +1,8 @@
 package fr.utbm.ap4b.view;
 
 import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
 import java.awt.Font;
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
@@ -11,6 +13,7 @@ public class PlayerPanel extends JPanel {
 
     private PlayerViewData player;
 
+    private final JPanel colorSwatch; // pastille de la même couleur que les routes du joueur
     private final JLabel nameLabel;
     private final JLabel scoreLabel;
     private final JLabel pawnsLabel;
@@ -25,12 +28,26 @@ public class PlayerPanel extends JPanel {
         ));
         setBackground(Color.WHITE);
 
+        JPanel headerPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
+        headerPanel.setOpaque(false);
+        headerPanel.setAlignmentX(LEFT_ALIGNMENT);
+
+        this.colorSwatch = new JPanel();
+        this.colorSwatch.setPreferredSize(new Dimension(12, 12));
+        this.colorSwatch.setBorder(BorderFactory.createLineBorder(Color.BLACK, 1));
+        this.colorSwatch.setBackground(Color.LIGHT_GRAY);
+
         this.nameLabel = new JLabel("-");
         this.nameLabel.setFont(this.nameLabel.getFont().deriveFont(Font.BOLD, 14f)); //agrandit le nom pour qu'on le voit
-        this.scoreLabel = new JLabel("Score : 0");
-        this.pawnsLabel = new JLabel("Pions : 0");
+        headerPanel.add(this.colorSwatch);
+        headerPanel.add(this.nameLabel);
 
-        add(this.nameLabel);
+        this.scoreLabel = new JLabel("Score : 0");
+        this.scoreLabel.setAlignmentX(LEFT_ALIGNMENT);
+        this.pawnsLabel = new JLabel("Pions : 0");
+        this.pawnsLabel.setAlignmentX(LEFT_ALIGNMENT);
+
+        add(headerPanel);
         add(this.scoreLabel);
         add(this.pawnsLabel);
     }
@@ -39,12 +56,14 @@ public class PlayerPanel extends JPanel {
     public void setPlayer(PlayerViewData player) {
         this.player = player;
         if (player == null) {
+            this.colorSwatch.setBackground(Color.LIGHT_GRAY);
             this.nameLabel.setText("-");
             this.scoreLabel.setText("Score : 0");
             this.pawnsLabel.setText("Pions : 0");
             return;
         }
 
+        this.colorSwatch.setBackground(BoardRenderer.getPlayerColor(player.getId()));
         this.nameLabel.setText(player.getName());
         this.scoreLabel.setText("Score : " + player.getScore());
         this.pawnsLabel.setText("Pions : " + player.getPawnsRemaining());
