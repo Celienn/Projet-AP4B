@@ -40,7 +40,18 @@ public class GameController implements GameInputListener {
     @Override
     public void startGame(String[] playerNames, String boardName) {
 
-        boolean success = game.setup(playerNames, boardName);
+        boolean success = false;
+
+        try {
+        
+            success = game.setup(playerNames, boardName);
+        
+        } catch (IOException e) {
+        
+            
+            // Gérer l'erreur en cas d'erreur :) !!!!!!!!!!!!!
+            e.printStackTrace();
+        }
 
         if (success) {
             pendingCurriculumCards.clear();
@@ -407,12 +418,11 @@ public class GameController implements GameInputListener {
             int y = BOARD_CENTER_Y + (int) (BOARD_RADIUS * Math.sin(angle));
 
             specializationViewData.add(
-                new SpecializationViewData(
-                        specialization.id(),
-                        specialization.name(),
-                        x,
-                        y)
-            );
+                    new SpecializationViewData(
+                            specialization.id(),
+                            specialization.name(),
+                            x,
+                            y));
 
             specializationById.put(specialization.id(), specialization);
         }
@@ -433,17 +443,15 @@ public class GameController implements GameInputListener {
 
             courseViewData.add(
                     new CourseViewData(
-                            course.getId(),
-                            source.getId(),
-                            target.getId(),
-                            course.getLength(),
-                            course.getType(),
+                            course.id(),
+                            source.id(),
+                            target.id(),
+                            course.length(),
+                            course.type(),
                             ownerPlayerId));
         }
 
-        return new BoardViewData(
-                specializationViewData,
-                courseViewData);
+        return new BoardViewData(specializationViewData, courseViewData);
     }
 
     // --------------------------------------------------
@@ -463,22 +471,16 @@ public class GameController implements GameInputListener {
     // Conversion des cartes de cours
     // --------------------------------------------------
 
-    private CourseCardViewData toRevealedCourseCardViewData(
-            CourseCard card) {
+    private CourseCardViewData toRevealedCourseCardViewData(CourseCard card) {
 
         // On conserve le même identifiant pour une même instance
         // de carte pendant toute la durée de vie du contrôleur.
-        int uid = courseCardIds.computeIfAbsent(
-                card,
-                ignored -> nextCourseCardUid++);
+        int uid = courseCardIds.computeIfAbsent(card, ignored -> nextCourseCardUid++);
 
-        return new CourseCardViewData(
-                uid,
-                card.getColor());
+        return new CourseCardViewData(card.getColor(), uid);
     }
 
-    private List<CourseCardViewData> buildHandCourseCards(
-            Player player) {
+    private List<CourseCardViewData> buildHandCourseCards(Player player) {
 
         List<CourseCardViewData> handCards = new ArrayList<>();
 
@@ -501,8 +503,7 @@ public class GameController implements GameInputListener {
                         + type.ordinal() * 1_000
                         + i + 1);
 
-                handCards.add(
-                        new CourseCardViewData(uid, type));
+                handCards.add(new CourseCardViewData(type, uid));
             }
         }
 
@@ -513,20 +514,16 @@ public class GameController implements GameInputListener {
     // Conversion des cartes de cursus
     // --------------------------------------------------
 
-    private CurriculumCardViewData toCurriculumCardViewData(
-            CurriculumCard card) {
+    private CurriculumCardViewData toCurriculumCardViewData(CurriculumCard card) {
 
         Player currentPlayer = game.getCurrentPlayer();
 
-        boolean completed = currentPlayer != null
-                && game.getGameboard().isCurriculumCompleted(
-                        currentPlayer,
-                        card);
+        boolean completed = currentPlayer != null && game.getGameboard().isCurriculumCompleted(currentPlayer, card);
 
         return new CurriculumCardViewData(
                 card.getId(),
-                card.getSpecializationA().getName(),
-                card.getSpecializationB().getName(),
+                card.getSpecializationA().name(),
+                card.getSpecializationB().name(),
                 card.getPoints(),
                 completed);
     }
@@ -548,36 +545,34 @@ public class GameController implements GameInputListener {
     // Gestion des cartes de cursus en attente
     // --------------------------------------------------
 
-    private void showPendingCurriculumCards() {
+    // private void showPendingCurriculumCards() {
 
-        List<CurriculumCardViewData> cardsViewData = pendingCurriculumCards.stream()
-                .map(this::toCurriculumCardViewData)
-                .collect(Collectors.toList());
+    // List<CurriculumCardViewData> cardsViewData = pendingCurriculumCards.stream()
+    // .map(this::toCurriculumCardViewData)
+    // .collect(Collectors.toList());
 
-        view.showCurriculumChoice(cardsViewData);
-    }
+    // view.showCurriculumChoice(cardsViewData);
+    // }
 
-    private boolean areValidIndices(
-            List<Integer> indices,
-            int numberOfCards) {
+    // private boolean areValidIndices(List<Integer> indices, int numberOfCards) {
 
-        if (indices == null) {
-            return false;
-        }
+    // if (indices == null) {
+    // return false;
+    // }
 
-        Set<Integer> uniqueIndices = new HashSet<>();
+    // Set<Integer> uniqueIndices = new HashSet<>();
 
-        for (Integer index : indices) {
+    // for (Integer index : indices) {
 
-            if (index == null
-                    || index < 0
-                    || index >= numberOfCards
-                    || !uniqueIndices.add(index)) {
+    // if (index == null
+    // || index < 0
+    // || index >= numberOfCards
+    // || !uniqueIndices.add(index)) {
 
-                return false;
-            }
-        }
+    // return false;
+    // }
+    // }
 
-        return true;
-    }
+    // return true;
+    // }
 }
