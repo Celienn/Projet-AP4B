@@ -12,25 +12,23 @@ import java.util.Set;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 
-// public abstract class Deck {
 public class Game {
 
     private class Rules {
 
         private int coursesPerPlayer = 45;
         private int minCurriculumPerDraw = 1;
-        private int endGameThreshold = 2; // Le tour final peut se déclancher à partir de 0,1,2 pions restant
+        private int endGameThreshold = 2;
         private int maxCourseCardDrawsPerTurn = 2;
         private int revealedCourseCardsCount = 5;
-        private int initialCurriculumCardsPerPlayer = 2;
+        private int minInitialCurriculumCardsToKeep = 2;
+        private int initialCoursesCardsPerPlayer = 2;
         private int curriculumCardsPerDraw = 3;
         private boolean allowDoubleCourses;
         private int longestCourseBonus = 10;
-        private int playerCount;
         Map<Integer, Integer> pointsPerCourseLength = new HashMap<Integer, Integer>() {
             {
                 put(1, 1);
@@ -42,9 +40,8 @@ public class Game {
             }
         };
 
-        public Rules(int playerCount, boolean allowDoubleCourses) {
-            this.playerCount = playerCount;
-            this.allowDoubleCourses = allowDoubleCourses;
+        public Rules(int playerCount) {
+            this.allowDoubleCourses = playerCount > 3;
         }
 
         public boolean isDoubleCourseAllowed() {
@@ -65,25 +62,22 @@ public class Game {
     private Deck<CurriculumCard> deckCurriculum;
     private Player[] players;
     private Rules rules;
-    private int nextPlayerId;
     private Gameboard gameboard;
     private int currentPlayerId;
     private int remainingLastTurns;
     private int courseCardsDrawnThisTurn;
-    private boolean finalRoundStarted = false;
-    private boolean gameOver = false;
+    private boolean finalRoundStarted;
+    private boolean gameOver;
     private List<CurriculumCard> pendingCurriculumCards = new ArrayList<>();
-    private boolean finalScoresCalculated = false;
-    private List<Player> Rank;
+    private boolean initialCurriculumSelectionInProgress;
+    private boolean finalScoresCalculated;
 
     public Game() {
 
     }
 
-
     public boolean setup(String[] playerNames, String boardName) throws IOException {
         int numberOfPlayer = playerNames.length;
-        boolean allowDoubleCourses = (numberOfPlayer > 3);
 
         if (numberOfPlayer < 2)
             return false;
@@ -91,8 +85,14 @@ public class Game {
         loadGameData(boardName);
         initCourseDeck();
 
-        this.rules = new Rules(numberOfPlayer, allowDoubleCourses);
+        this.rules = new Rules(numberOfPlayer);
         this.pendingCurriculumCards.clear();
+        this.initialCurriculumSelectionInProgress = false;
+        this.gameOver = false;
+        this.finalRoundStarted = false;
+        this.finalScoresCalculated = false;
+        this.remainingLastTurns = 0;
+        this.courseCardsDrawnThisTurn = 0;
 
         int playerId = 1;
         int index = 0;
@@ -114,10 +114,18 @@ public class Game {
         }
 
         for(Player player : players){
-            for (int i = 0; i < 4; i++){
-                player.addCourseCard(deckCourse.pick(0));
+            for (int i = 0; i < this.rules.initialCoursesCardsPerPlayer; i++){
+                player.addCourseCard(deckCourse.draw());
             }
         }
+
+        int initialCurriculumCardsRequired = numberOfPlayer * this.rules.curriculumCardsPerDraw;
+        if (this.deckCurriculum.size() < initialCurriculumCardsRequired)
+            throw new IllegalStateException("Not enough curriculum cards for the initial deal");
+
+        this.initialCurriculumSelectionInProgress = true;
+        while (this.pendingCurriculumCards.size() < this.rules.curriculumCardsPerDraw)
+            this.pendingCurriculumCards.add(this.deckCurriculum.draw());
 
         return true;
     }
@@ -168,7 +176,8 @@ public class Game {
         if (name == null || name.isBlank() || name.contains("/") || name.contains("\\") || name.equals(".") || name.equals(".."))
             throw new IllegalArgumentException("Invalid board name");
 
-        InputStream input = Game.class.getResourceAsStream("/boards/" + name + ".json");
+        String resourcePath = "/boards/" + name + ".json";
+        InputStream input = Game.class.getResourceAsStream(resourcePath);
         if (input == null) {
             throw new IOException("Board not found: " + name);
         }
@@ -281,7 +290,7 @@ public class Game {
         int remainingDraws = this.rules.maxCourseCardDrawsPerTurn - this.courseCardsDrawnThisTurn;
 
         if (remainingDraws < drawsUsed) {
-            this.revealedCards.getCards().add(index, card);
+            this.revealedCards.add(index, card);
             return false;
         }
 
@@ -289,12 +298,19 @@ public class Game {
         this.getCurrentPlayer().addCourseCard(card);
 
         if (this.deckCourse != null && !this.deckCourse.isEmpty())
-            this.revealedCards.getCards().add(index, this.deckCourse.draw());
+            this.revealedCards.add(index, this.deckCourse.draw());
 
         return true;
     }
 
     public boolean endTurn() {
+        if (!this.canEndTurn())
+            return false;
+
+        return this.advanceTurn();
+    }
+
+    private boolean advanceTurn() {
         if (isGameOver() || this.players == null || this.players.length == 0 || !this.pendingCurriculumCards.isEmpty())
             return false;
 
@@ -311,7 +327,6 @@ public class Game {
 
         int nextIndex = (currentIndex + 1) % this.players.length;
         this.currentPlayerId = this.players[nextIndex].getId();
-        this.nextPlayerId = this.currentPlayerId;
         this.courseCardsDrawnThisTurn = 0;
 
         if (this.finalRoundStarted) {
@@ -328,7 +343,16 @@ public class Game {
         if (this.rules == null || this.deckCurriculum == null)
             throw new IllegalStateException("Curriculum deck is not initialized");
 
-        if (this.gameOver || this.courseCardsDrawnThisTurn > 0)
+        if (this.gameOver)
+            throw new IllegalStateException("Cannot draw curriculum cards after the game is over");
+
+        if (this.initialCurriculumSelectionInProgress) {
+            if (this.pendingCurriculumCards.isEmpty())
+                throw new IllegalStateException("Initial curriculum cards are not available");
+            return List.copyOf(this.pendingCurriculumCards);
+        }
+
+        if (this.courseCardsDrawnThisTurn > 0)
             throw new IllegalStateException("Cannot draw curriculum cards during this turn");
 
         if (!this.pendingCurriculumCards.isEmpty())
@@ -344,7 +368,8 @@ public class Game {
         if (this.rules == null || this.deckCurriculum == null)
             throw new IllegalStateException("Curriculum deck is not initialized");
 
-        if (this.gameOver || this.pendingCurriculumCards.isEmpty() || indices == null || indices.size() < this.rules.minCurriculumPerDraw)
+        int minimumCardsToKeep = this.initialCurriculumSelectionInProgress ? this.rules.minInitialCurriculumCardsToKeep : this.rules.minCurriculumPerDraw;
+        if (this.gameOver || this.pendingCurriculumCards.isEmpty() || indices == null || indices.size() < minimumCardsToKeep)
             return false;
 
         Set<Integer> selectedIndices = new HashSet<>();
@@ -362,7 +387,18 @@ public class Game {
         }
 
         this.pendingCurriculumCards.clear();
-        return this.endTurn();
+        if (this.initialCurriculumSelectionInProgress) {
+            this.completeTurn();
+            if (this.currentPlayerId == this.players[0].getId()) {
+                this.initialCurriculumSelectionInProgress = false;
+            } else {
+                while (this.pendingCurriculumCards.size() < this.rules.curriculumCardsPerDraw)
+                    this.pendingCurriculumCards.add(this.deckCurriculum.draw());
+            }
+            return true;
+        }
+
+        return this.advanceTurn();
     }
 
     public boolean claimCourse(int courseId, CourseType chosenColor) {
@@ -393,27 +429,25 @@ public class Game {
             this.remainingLastTurns = this.players.length;
         }
 
-        return this.endTurn();
+        return this.advanceTurn();
     }
 
     public boolean canEndTurn() {
-        boolean gameInitialized = this.rules != null && this.players != null && this.players.length > 0;
-        boolean gameRunning = gameInitialized && !isGameOver();
-        boolean noPendingCurriculums = this.pendingCurriculumCards.isEmpty();
-        boolean hasDrawnCard = this.courseCardsDrawnThisTurn > 0;
+        if (this.rules == null || this.players == null || this.players.length == 0 || this.gameboard == null)
+            throw new IllegalStateException("Game is not initialized");
 
-        if (!gameRunning) {
+        if (isGameOver() || !this.pendingCurriculumCards.isEmpty() || this.courseCardsDrawnThisTurn <= 0)
             return false;
+
+        for (Player player : this.players) {
+            if (player.getId() == this.currentPlayerId)
+                return true;
         }
 
-        if (!noPendingCurriculums) {
-            return false;
-        }
-
-        return hasDrawnCard;
+        throw new IllegalStateException("Current player not found");
     }
 
-    public int getRemainingLastTurns() { //Je ne suis pas sûr d'avoir bien compris ce qui etait attendu mais tkt j'ai essayé qqch pour le get
+    public int getRemainingLastTurns() {
         return this.remainingLastTurns;
     }
 
@@ -430,9 +464,8 @@ public class Game {
     }
 
     public List<CourseCard> getRevealedCards() {
-        if(revealedCards == null) {
+        if(revealedCards == null) 
             throw new UnknownError("RevealedCards is empty");
-        }
 
         return revealedCards.getCards();
     }
@@ -462,7 +495,6 @@ public class Game {
 
         int nextIndex = (currentIndex + 1) % this.players.length;
         this.currentPlayerId = this.players[nextIndex].getId();
-        this.nextPlayerId = this.currentPlayerId;
         this.courseCardsDrawnThisTurn = 0;
     }
 
@@ -483,7 +515,6 @@ public class Game {
 
     private void finishGame() {
         calculateFinalScores();
-        Rank = getRanking();
         this.gameOver = true;
     }
 
@@ -501,14 +532,14 @@ public class Game {
             }
         }
 
-        for (Player player : LongestPath()) {
+        for (Player player : findPlayersWithLongestPath()) {
             player.addScore(this.rules.longestCourseBonus);
         }
 
         this.finalScoresCalculated = true;
     }
 
-    private List<Player> LongestPath(){
+    private List<Player> findPlayersWithLongestPath(){
         int maxLength = 0;
         List<Player> longestPathPlayers = new ArrayList<>();
 
@@ -526,36 +557,4 @@ public class Game {
 
         return longestPathPlayers;
     }
-
-    public static void main(String[] args)  throws IOException {
-
-        Game game = new Game();
-
-        String[] playerName = {"Enzo", "Célien", "Yann", "Lilko"};
-
-        game.setup(playerName, "default");
-        // System.out.println(game.getPlayers());
-        // System.out.println(game.isFinalRoundStarted());
-
-        // CourseCard QC = new CourseCard("QC");
-        // CourseCard OM = new CourseCard("OM");
-        // CourseCard TM = new CourseCard("TM");
-
-        // // Utilisation si vous avez déjà une liste existante
-        // List<CourseCard> existingList = new ArrayList<>();
-        // existingList.add(QC);
-        // existingList.add(OM);
-        // existingList.add(TM);
-        // existingList.add(QC);
-        // existingList.add(OM);
-        // existingList.add(TM);
-
-        // // On passe une fonction qui retourne cette liste : () -> existingList
-        // Deck<CourseCard> deckFromExisting = new Deck<>(() -> existingList);
-
-
-        // System.out.println(deckFromExisting.size());
-
-	}
-
 }

@@ -19,15 +19,15 @@ public class Deck <T extends Card> {
     }
 
     public T draw() {
-
-        if (this.cards.isEmpty())
-            throw new IllegalArgumentException("The deck is empty");        
-
-        return this.cards.remove(0);
+        return pick(0);
     }
 
     public void add(T card) {
         this.cards.add(card);
+    }
+
+    public void add(int index, T card) {
+        this.cards.add(index, card);
     }
 
     public T pick(int index) {

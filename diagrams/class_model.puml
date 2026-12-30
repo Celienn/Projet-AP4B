@@ -12,7 +12,6 @@ package "Model" {
         - deckCurriculum : Deck<CurriculumCard>
         - players : Player[]
         - rules : Rules
-        - nextPlayerId : int
         - gameboard : Gameboard
         - currentPlayerId : int
         - remainingLastTurns : int
